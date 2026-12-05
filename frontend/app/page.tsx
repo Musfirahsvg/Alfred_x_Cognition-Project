@@ -91,6 +91,8 @@ export default function Home() {
 
   const replyText = (q: Question) => drafts[q.id] ?? source.scriptedReply(q.id)?.text ?? "";
   const review = data.review || { questions_to_approve: [], held: [], waiting: [], cleared: [] };
+  const eligibleDraftIds = new Set(review.questions_to_approve.map((q) => q.id));
+  const visibleQuestions = data.questions.filter((q) => q.status !== "draft" || eligibleDraftIds.has(q.id));
   const atRisk = data.gaps.reduce((sum, g) => sum + Math.abs(g.transaction.amount), 0);
   const maxScore = Math.max(1, ...data.gaps.map((g) => g.risk_score));
   const replied = data.questions.some((q) => q.status === "answered");
@@ -276,10 +278,10 @@ export default function Home() {
               {review.questions_to_approve.length} awaiting approval · {data.questions.filter((q) => q.status !== "draft").length} approved
             </span>
           </header>
-          {data.questions.length ? (
+          {visibleQuestions.length ? (
             <div className="q-grid">
-              {data.questions.map((q, i) => {
-                const superseded = data.questions.slice(i + 1).some((later) => later.transaction_id === q.transaction_id);
+              {visibleQuestions.map((q, i) => {
+                const superseded = visibleQuestions.slice(i + 1).some((later) => later.transaction_id === q.transaction_id);
                 const gap = data.gaps.find((g) => g.transaction.id === q.transaction_id);
                 const channel = source.scriptedReply(q.id)?.channel;
                 return (

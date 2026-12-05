@@ -126,6 +126,10 @@ def _question(qid: str) -> Question:
     return q
 
 
+def _gap_needs_receipt(q: Question) -> bool:
+    return store.gaps[q.transaction_id].status != "cleared"
+
+
 @app.post("/questions/{qid}/approve", dependencies=accountant)
 def approve_question(qid: str, body: ApproveRequest):
     approver = _human(body.approved_by, "Approving a client question")
@@ -133,7 +137,7 @@ def approve_question(qid: str, body: ApproveRequest):
         q = _question(qid)
         if q.status != "draft":
             raise HTTPException(409, f"Question {qid} is already {q.status}")
-        if store.gaps[q.transaction_id].status == "cleared":
+        if not _gap_needs_receipt(q):
             raise HTTPException(409, f"Question {qid} is for an already cleared gap")
         q.status, q.approved_by = "approved", approver
         store.gaps[q.transaction_id].status = "asked"
@@ -148,7 +152,7 @@ def outbox():
 
 
 def _ready_to_send(q: Question) -> bool:
-    return q.status == "approved" and store.gaps[q.transaction_id].status != "cleared"
+    return q.status == "approved" and _gap_needs_receipt(q)
 
 
 @app.post("/questions/{qid}/sent", dependencies=[Depends(verify_webhook)])
@@ -197,13 +201,16 @@ def review():
 
     Waiting/cleared show only the latest reply per question; unresolved held replies always show.
     """
-    latest = {r.question_id: r for r in store.replies.values()}.values()
-    return {
-        "questions_to_approve": [q for q in store.questions.values() if q.status == "draft"],
-        "held": [r for r in store.replies.values() if r.status == "held" and r.resolution is None],
-        "waiting": [r for r in latest if r.status == "waiting"],
-        "cleared": [r for r in latest if r.status == "cleared"],
-    }
+    with store.lock:
+        latest = {r.question_id: r for r in store.replies.values()}.values()
+        return {
+            "questions_to_approve": [
+                q for q in store.questions.values() if q.status == "draft" and _gap_needs_receipt(q)
+            ],
+            "held": [r for r in store.replies.values() if r.status == "held" and r.resolution is None],
+            "waiting": [r for r in latest if r.status == "waiting"],
+            "cleared": [r for r in latest if r.status == "cleared"],
+        }
 
 
 @app.post("/review/{reply_id}/resolve", dependencies=accountant)

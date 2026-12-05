@@ -247,8 +247,12 @@ def test_cleared_gap_cannot_send_a_follow_up(ingested, sent_question, approved_b
     if approved_before_clearance:
         ingested.post(approve_url, json={"approved_by": "Tom"}).raise_for_status()
         assert [q["id"] for q in ingested.get("/outbox").json()] == [follow_up]
+    else:
+        queued_drafts = {q["id"] for q in ingested.get("/review").json()["questions_to_approve"]}
+        assert follow_up in queued_drafts
     ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Yes, receipt attached"}).raise_for_status()
     if not approved_before_clearance:
         assert ingested.post(approve_url, json={"approved_by": "Tom"}).status_code == 409
+        assert {q["id"] for q in ingested.get("/review").json()["questions_to_approve"]} == queued_drafts - {follow_up}
     assert ingested.get("/outbox").json() == []
     assert ingested.post(f"/questions/{follow_up}/sent").status_code == 409
