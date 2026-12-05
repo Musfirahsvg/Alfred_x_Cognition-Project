@@ -158,6 +158,10 @@ def webhook_reply(body: ReplyIn, x_webhook_secret: str | None = Header(default=N
         item.status = "resolved"
         item.resolved_by = "agent"
         item.decision = "cleared"
+    if tid:
+        for prev in store.replies.values():
+            if prev.transaction_id == tid and prev.status == "open" and prev.label == ReplyClass.waiting:
+                prev.status = "superseded"
     store.replies[item.id] = item
     if tid and (gap := store.gaps.get(tid)) is not None:
         gap.status = item.label.value

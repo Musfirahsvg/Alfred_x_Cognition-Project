@@ -150,3 +150,13 @@ def test_webhook_secret_enforced(client, monkeypatch):
     assert client.post("/webhook/reply", json={"text": "yes"}).status_code == 401
     r = client.post("/webhook/reply", json={"text": "yes"}, headers={"X-Webhook-Secret": "s3cret"})
     assert r.status_code == 200
+
+
+@requires_tesseract
+def test_later_reply_supersedes_waiting(client, ingested):
+    q = client.post("/questions/draft", json={"transaction_ids": ["T007"]}).json()[0]
+    send = lambda text: client.post("/webhook/reply", json={"question_id": q["id"], "text": text})
+    assert send("I'll send it tomorrow").json()["label"] == "waiting"
+    assert send("Yes, receipt attached").json()["label"] == "cleared"
+    review = client.get("/review").json()
+    assert review["waiting"] == [] and len(review["cleared"]) == 1
