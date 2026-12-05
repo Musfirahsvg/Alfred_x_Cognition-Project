@@ -14,6 +14,9 @@ from app.models import ReplyClass
         ("Yes, will look for the receipt next week", ReplyClass.waiting),
         ("Hmm", ReplyClass.held),
         ("I don't recognise this one", ReplyClass.held),
+        ("That is not correct", ReplyClass.held),
+        ("No, that wasn't it", ReplyClass.held),
+        ("Incorrect, it was something else", ReplyClass.held),
     ],
 )
 def test_classify_reply(text, label):

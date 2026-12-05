@@ -14,6 +14,11 @@ WAITING = re.compile(
     re.I,
 )
 DISPUTE = re.compile(r"\b(not mine|don'?t recogni[sz]e|fraud|no idea|wasn'?t me|personal)\b", re.I)
+DENIAL = re.compile(
+    r"\b(no|nope|incorrect|wrong|not (correct|right|it|that|quite)|(isn'?t|wasn'?t|is not|was not) "
+    r"(right|correct|it|that))\b",
+    re.I,
+)
 
 
 def classify_reply(text: str, use_llm: bool = True) -> Classification:
@@ -28,6 +33,8 @@ def classify_reply(text: str, use_llm: bool = True) -> Classification:
         )
     if DISPUTE.search(text):
         return Classification(label=ReplyClass.held, reason="client disputes or doesn't recognise it")
+    if DENIAL.search(text):
+        return Classification(label=ReplyClass.held, reason="client says the guess is wrong")
 
     if use_llm:
         result = llm.llm_classify(text)
