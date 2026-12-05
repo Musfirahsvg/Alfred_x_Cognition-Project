@@ -1,8 +1,14 @@
 // Forwards a simulated client reply to the API's n8n webhook, adding the
 // webhook secret server-side so it never reaches the browser. Anyone who can
 // reach this route can post replies, so it is off unless explicitly enabled.
+const enabled = () => process.env.ENABLE_REPLY_SIMULATION === "true";
+
+export async function GET() {
+  return Response.json({ enabled: enabled() });
+}
+
 export async function POST(request: Request) {
-  if (process.env.ENABLE_REPLY_SIMULATION !== "true") {
+  if (!enabled()) {
     return Response.json(
       { detail: "Reply simulation is disabled (set ENABLE_REPLY_SIMULATION=true)" },
       { status: 403 },

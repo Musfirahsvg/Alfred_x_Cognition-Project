@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { API_URL, liveBackend, replayBackend, type Backend, type Mode } from "@/lib/backend";
 import type { Gap, IngestResult, Question, ReplyIn, ReviewQueue } from "@/lib/types";
 
@@ -22,6 +22,14 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reply, setReply] = useState<ReplyIn>({ question_id: "", channel: "whatsapp", text: "" });
+  const [simulationEnabled, setSimulationEnabled] = useState(false);
+  useEffect(() => {
+    if (mode !== "live") return;
+    fetch("/api/simulate-reply")
+      .then((r) => r.json())
+      .then((d) => setSimulationEnabled(d.enabled === true))
+      .catch(() => setSimulationEnabled(false));
+  }, [mode]);
 
   function reset(next: Mode) {
     setMode(next);
@@ -211,6 +219,11 @@ export default function Home() {
                 ? `Play next recorded reply (${nextRecordedReply.question_id})`
                 : "No recorded reply is next"}
             </button>
+          ) : !simulationEnabled ? (
+            <p className="muted small">
+              Replies arrive from n8n. The Simulate reply form is off; set ENABLE_REPLY_SIMULATION=true on the demo to
+              enable it.
+            </p>
           ) : (
             <form
               onSubmit={(e) => {
