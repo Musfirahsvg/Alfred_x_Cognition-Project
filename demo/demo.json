@@ -204,7 +204,7 @@
           "approved_by": null,
           "approved_at": null,
           "sent_at": null,
-          "created_at": "2026-12-05T15:03:54.522904+00:00"
+          "created_at": "2026-12-05T15:10:17.932898+00:00"
         },
         {
           "id": "Q002",
@@ -216,7 +216,7 @@
           "approved_by": null,
           "approved_at": null,
           "sent_at": null,
-          "created_at": "2026-12-05T15:03:54.522977+00:00"
+          "created_at": "2026-12-05T15:10:17.932967+00:00"
         },
         {
           "id": "Q003",
@@ -228,7 +228,7 @@
           "approved_by": null,
           "approved_at": null,
           "sent_at": null,
-          "created_at": "2026-12-05T15:03:54.523007+00:00"
+          "created_at": "2026-12-05T15:10:17.932994+00:00"
         },
         {
           "id": "Q004",
@@ -240,7 +240,7 @@
           "approved_by": null,
           "approved_at": null,
           "sent_at": null,
-          "created_at": "2026-12-05T15:03:54.523026+00:00"
+          "created_at": "2026-12-05T15:10:17.933013+00:00"
         },
         {
           "id": "Q005",
@@ -252,7 +252,7 @@
           "approved_by": null,
           "approved_at": null,
           "sent_at": null,
-          "created_at": "2026-12-05T15:03:54.523043+00:00"
+          "created_at": "2026-12-05T15:10:17.933030+00:00"
         }
       ]
     },
@@ -356,7 +356,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.522904+00:00"
+            "created_at": "2026-12-05T15:10:17.932898+00:00"
           },
           {
             "id": "Q002",
@@ -368,7 +368,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.522977+00:00"
+            "created_at": "2026-12-05T15:10:17.932967+00:00"
           },
           {
             "id": "Q003",
@@ -380,7 +380,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523007+00:00"
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
           },
           {
             "id": "Q004",
@@ -392,7 +392,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523026+00:00"
+            "created_at": "2026-12-05T15:10:17.933013+00:00"
           },
           {
             "id": "Q005",
@@ -404,7 +404,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523043+00:00"
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
           }
         ],
         "held": [],
@@ -427,9 +427,153 @@
         "status": "approved",
         "drafted_by": "agent",
         "approved_by": "fiona",
-        "approved_at": "2026-12-05T15:03:54.531496+00:00",
+        "approved_at": "2026-12-05T15:10:17.940782+00:00",
         "sent_at": null,
-        "created_at": "2026-12-05T15:03:54.522904+00:00"
+        "created_at": "2026-12-05T15:10:17.932898+00:00"
+      }
+    },
+    {
+      "label": "Gaps after approving T005",
+      "method": "GET",
+      "path": "/gaps",
+      "body": null,
+      "response": [
+        {
+          "transaction": {
+            "id": "T005",
+            "date": "2026-11-12",
+            "description": "DELL COMPUTERS UK",
+            "amount": 1249.0,
+            "vat_rate": 0.2,
+            "category": "equipment"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 208.17,
+          "priority": 2498.0,
+          "status": "asked",
+          "question_id": "Q001"
+        },
+        {
+          "transaction": {
+            "id": "T007",
+            "date": "2026-11-18",
+            "description": "WEWORK LONDON",
+            "amount": 450.0,
+            "vat_rate": 0.2,
+            "category": "rent"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 75.0,
+          "priority": 900.0,
+          "status": "drafted",
+          "question_id": "Q002"
+        },
+        {
+          "transaction": {
+            "id": "T006",
+            "date": "2026-11-14",
+            "description": "TRAINLINE.COM",
+            "amount": 86.5,
+            "vat_rate": 0.0,
+            "category": "travel"
+          },
+          "vat_risk": "low",
+          "vat_at_risk": 0.0,
+          "priority": 86.5,
+          "status": "drafted",
+          "question_id": "Q003"
+        },
+        {
+          "transaction": {
+            "id": "T010",
+            "date": "2026-11-27",
+            "description": "ADOBE *CREATIVE CLD",
+            "amount": 56.98,
+            "vat_rate": 0.2,
+            "category": "software"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 9.5,
+          "priority": 85.47,
+          "status": "drafted",
+          "question_id": "Q004"
+        },
+        {
+          "transaction": {
+            "id": "T008",
+            "date": "2026-11-20",
+            "description": "STAPLES UK 0331",
+            "amount": 23.6,
+            "vat_rate": 0.2,
+            "category": "office"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 3.93,
+          "priority": 35.4,
+          "status": "drafted",
+          "question_id": "Q005"
+        }
+      ]
+    },
+    {
+      "label": "Fiona's review queue after approving T005",
+      "method": "GET",
+      "path": "/review",
+      "body": null,
+      "response": {
+        "awaiting_approval": [
+          {
+            "id": "Q002",
+            "transaction_id": "T007",
+            "guess": "office or desk rent",
+            "text": "Hi! We're missing a receipt for \u00a3450.00 at WEWORK LONDON on 18 Nov 2026. We think this was office or desk rent \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.932967+00:00"
+          },
+          {
+            "id": "Q003",
+            "transaction_id": "T006",
+            "guess": "business travel",
+            "text": "Hi! We're missing a receipt for \u00a386.50 at TRAINLINE.COM on 14 Nov 2026. We think this was business travel \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
+          },
+          {
+            "id": "Q004",
+            "transaction_id": "T010",
+            "guess": "a software subscription",
+            "text": "Hi! We're missing a receipt for \u00a356.98 at ADOBE *CREATIVE CLD on 27 Nov 2026. We think this was a software subscription \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933013+00:00"
+          },
+          {
+            "id": "Q005",
+            "transaction_id": "T008",
+            "guess": "office supplies",
+            "text": "Hi! We're missing a receipt for \u00a323.60 at STAPLES UK 0331 on 20 Nov 2026. We think this was office supplies \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
+          }
+        ],
+        "held": [],
+        "waiting": [],
+        "cleared": []
       }
     },
     {
@@ -447,9 +591,141 @@
         "status": "approved",
         "drafted_by": "agent",
         "approved_by": "fiona",
-        "approved_at": "2026-12-05T15:03:54.557927+00:00",
+        "approved_at": "2026-12-05T15:10:17.947681+00:00",
         "sent_at": null,
-        "created_at": "2026-12-05T15:03:54.522977+00:00"
+        "created_at": "2026-12-05T15:10:17.932967+00:00"
+      }
+    },
+    {
+      "label": "Gaps after approving T007",
+      "method": "GET",
+      "path": "/gaps",
+      "body": null,
+      "response": [
+        {
+          "transaction": {
+            "id": "T005",
+            "date": "2026-11-12",
+            "description": "DELL COMPUTERS UK",
+            "amount": 1249.0,
+            "vat_rate": 0.2,
+            "category": "equipment"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 208.17,
+          "priority": 2498.0,
+          "status": "asked",
+          "question_id": "Q001"
+        },
+        {
+          "transaction": {
+            "id": "T007",
+            "date": "2026-11-18",
+            "description": "WEWORK LONDON",
+            "amount": 450.0,
+            "vat_rate": 0.2,
+            "category": "rent"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 75.0,
+          "priority": 900.0,
+          "status": "asked",
+          "question_id": "Q002"
+        },
+        {
+          "transaction": {
+            "id": "T006",
+            "date": "2026-11-14",
+            "description": "TRAINLINE.COM",
+            "amount": 86.5,
+            "vat_rate": 0.0,
+            "category": "travel"
+          },
+          "vat_risk": "low",
+          "vat_at_risk": 0.0,
+          "priority": 86.5,
+          "status": "drafted",
+          "question_id": "Q003"
+        },
+        {
+          "transaction": {
+            "id": "T010",
+            "date": "2026-11-27",
+            "description": "ADOBE *CREATIVE CLD",
+            "amount": 56.98,
+            "vat_rate": 0.2,
+            "category": "software"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 9.5,
+          "priority": 85.47,
+          "status": "drafted",
+          "question_id": "Q004"
+        },
+        {
+          "transaction": {
+            "id": "T008",
+            "date": "2026-11-20",
+            "description": "STAPLES UK 0331",
+            "amount": 23.6,
+            "vat_rate": 0.2,
+            "category": "office"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 3.93,
+          "priority": 35.4,
+          "status": "drafted",
+          "question_id": "Q005"
+        }
+      ]
+    },
+    {
+      "label": "Fiona's review queue after approving T007",
+      "method": "GET",
+      "path": "/review",
+      "body": null,
+      "response": {
+        "awaiting_approval": [
+          {
+            "id": "Q003",
+            "transaction_id": "T006",
+            "guess": "business travel",
+            "text": "Hi! We're missing a receipt for \u00a386.50 at TRAINLINE.COM on 14 Nov 2026. We think this was business travel \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
+          },
+          {
+            "id": "Q004",
+            "transaction_id": "T010",
+            "guess": "a software subscription",
+            "text": "Hi! We're missing a receipt for \u00a356.98 at ADOBE *CREATIVE CLD on 27 Nov 2026. We think this was a software subscription \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933013+00:00"
+          },
+          {
+            "id": "Q005",
+            "transaction_id": "T008",
+            "guess": "office supplies",
+            "text": "Hi! We're missing a receipt for \u00a323.60 at STAPLES UK 0331 on 20 Nov 2026. We think this was office supplies \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
+          }
+        ],
+        "held": [],
+        "waiting": [],
+        "cleared": []
       }
     },
     {
@@ -467,13 +743,13 @@
         "status": "approved",
         "drafted_by": "agent",
         "approved_by": "fiona",
-        "approved_at": "2026-12-05T15:03:54.564212+00:00",
+        "approved_at": "2026-12-05T15:10:17.954581+00:00",
         "sent_at": null,
-        "created_at": "2026-12-05T15:03:54.523026+00:00"
+        "created_at": "2026-12-05T15:10:17.933013+00:00"
       }
     },
     {
-      "label": "Gaps after approval",
+      "label": "Gaps after approving T010",
       "method": "GET",
       "path": "/gaps",
       "body": null,
@@ -556,7 +832,7 @@
       ]
     },
     {
-      "label": "Fiona's review queue after approval",
+      "label": "Fiona's review queue after approving T010",
       "method": "GET",
       "path": "/review",
       "body": null,
@@ -572,7 +848,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523007+00:00"
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
           },
           {
             "id": "Q005",
@@ -584,7 +860,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523043+00:00"
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
           }
         ],
         "held": [],
@@ -613,7 +889,142 @@
         "status": "resolved",
         "resolved_by": "agent",
         "decision": "cleared",
-        "received_at": "2026-12-05T15:03:54.573708+00:00"
+        "received_at": "2026-12-05T15:10:17.961862+00:00"
+      }
+    },
+    {
+      "label": "Gaps after reply for T005",
+      "method": "GET",
+      "path": "/gaps",
+      "body": null,
+      "response": [
+        {
+          "transaction": {
+            "id": "T005",
+            "date": "2026-11-12",
+            "description": "DELL COMPUTERS UK",
+            "amount": 1249.0,
+            "vat_rate": 0.2,
+            "category": "equipment"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 208.17,
+          "priority": 2498.0,
+          "status": "cleared",
+          "question_id": "Q001"
+        },
+        {
+          "transaction": {
+            "id": "T007",
+            "date": "2026-11-18",
+            "description": "WEWORK LONDON",
+            "amount": 450.0,
+            "vat_rate": 0.2,
+            "category": "rent"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 75.0,
+          "priority": 900.0,
+          "status": "asked",
+          "question_id": "Q002"
+        },
+        {
+          "transaction": {
+            "id": "T006",
+            "date": "2026-11-14",
+            "description": "TRAINLINE.COM",
+            "amount": 86.5,
+            "vat_rate": 0.0,
+            "category": "travel"
+          },
+          "vat_risk": "low",
+          "vat_at_risk": 0.0,
+          "priority": 86.5,
+          "status": "drafted",
+          "question_id": "Q003"
+        },
+        {
+          "transaction": {
+            "id": "T010",
+            "date": "2026-11-27",
+            "description": "ADOBE *CREATIVE CLD",
+            "amount": 56.98,
+            "vat_rate": 0.2,
+            "category": "software"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 9.5,
+          "priority": 85.47,
+          "status": "asked",
+          "question_id": "Q004"
+        },
+        {
+          "transaction": {
+            "id": "T008",
+            "date": "2026-11-20",
+            "description": "STAPLES UK 0331",
+            "amount": 23.6,
+            "vat_rate": 0.2,
+            "category": "office"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 3.93,
+          "priority": 35.4,
+          "status": "drafted",
+          "question_id": "Q005"
+        }
+      ]
+    },
+    {
+      "label": "Fiona's review queue after reply for T005",
+      "method": "GET",
+      "path": "/review",
+      "body": null,
+      "response": {
+        "awaiting_approval": [
+          {
+            "id": "Q003",
+            "transaction_id": "T006",
+            "guess": "business travel",
+            "text": "Hi! We're missing a receipt for \u00a386.50 at TRAINLINE.COM on 14 Nov 2026. We think this was business travel \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
+          },
+          {
+            "id": "Q005",
+            "transaction_id": "T008",
+            "guess": "office supplies",
+            "text": "Hi! We're missing a receipt for \u00a323.60 at STAPLES UK 0331 on 20 Nov 2026. We think this was office supplies \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
+          }
+        ],
+        "held": [],
+        "waiting": [],
+        "cleared": [
+          {
+            "id": "RP001",
+            "question_id": "Q001",
+            "transaction_id": "T005",
+            "channel": "voice",
+            "text": "Yes, that's the new Dell laptop for the studio. I'll forward the invoice now, it's attached.",
+            "label": "cleared",
+            "reason": "client confirmed",
+            "money_change": false,
+            "status": "resolved",
+            "resolved_by": "agent",
+            "decision": "cleared",
+            "received_at": "2026-12-05T15:10:17.961862+00:00"
+          }
+        ]
       }
     },
     {
@@ -637,7 +1048,157 @@
         "status": "open",
         "resolved_by": null,
         "decision": null,
-        "received_at": "2026-12-05T15:03:54.576493+00:00"
+        "received_at": "2026-12-05T15:10:17.968639+00:00"
+      }
+    },
+    {
+      "label": "Gaps after reply for T007",
+      "method": "GET",
+      "path": "/gaps",
+      "body": null,
+      "response": [
+        {
+          "transaction": {
+            "id": "T005",
+            "date": "2026-11-12",
+            "description": "DELL COMPUTERS UK",
+            "amount": 1249.0,
+            "vat_rate": 0.2,
+            "category": "equipment"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 208.17,
+          "priority": 2498.0,
+          "status": "cleared",
+          "question_id": "Q001"
+        },
+        {
+          "transaction": {
+            "id": "T007",
+            "date": "2026-11-18",
+            "description": "WEWORK LONDON",
+            "amount": 450.0,
+            "vat_rate": 0.2,
+            "category": "rent"
+          },
+          "vat_risk": "high",
+          "vat_at_risk": 75.0,
+          "priority": 900.0,
+          "status": "waiting",
+          "question_id": "Q002"
+        },
+        {
+          "transaction": {
+            "id": "T006",
+            "date": "2026-11-14",
+            "description": "TRAINLINE.COM",
+            "amount": 86.5,
+            "vat_rate": 0.0,
+            "category": "travel"
+          },
+          "vat_risk": "low",
+          "vat_at_risk": 0.0,
+          "priority": 86.5,
+          "status": "drafted",
+          "question_id": "Q003"
+        },
+        {
+          "transaction": {
+            "id": "T010",
+            "date": "2026-11-27",
+            "description": "ADOBE *CREATIVE CLD",
+            "amount": 56.98,
+            "vat_rate": 0.2,
+            "category": "software"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 9.5,
+          "priority": 85.47,
+          "status": "asked",
+          "question_id": "Q004"
+        },
+        {
+          "transaction": {
+            "id": "T008",
+            "date": "2026-11-20",
+            "description": "STAPLES UK 0331",
+            "amount": 23.6,
+            "vat_rate": 0.2,
+            "category": "office"
+          },
+          "vat_risk": "medium",
+          "vat_at_risk": 3.93,
+          "priority": 35.4,
+          "status": "drafted",
+          "question_id": "Q005"
+        }
+      ]
+    },
+    {
+      "label": "Fiona's review queue after reply for T007",
+      "method": "GET",
+      "path": "/review",
+      "body": null,
+      "response": {
+        "awaiting_approval": [
+          {
+            "id": "Q003",
+            "transaction_id": "T006",
+            "guess": "business travel",
+            "text": "Hi! We're missing a receipt for \u00a386.50 at TRAINLINE.COM on 14 Nov 2026. We think this was business travel \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
+          },
+          {
+            "id": "Q005",
+            "transaction_id": "T008",
+            "guess": "office supplies",
+            "text": "Hi! We're missing a receipt for \u00a323.60 at STAPLES UK 0331 on 20 Nov 2026. We think this was office supplies \u2014 is that right? If so, could you reply with a photo of the receipt or invoice?",
+            "status": "draft",
+            "drafted_by": "agent",
+            "approved_by": null,
+            "approved_at": null,
+            "sent_at": null,
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
+          }
+        ],
+        "held": [],
+        "waiting": [
+          {
+            "id": "RP002",
+            "question_id": "Q002",
+            "transaction_id": "T007",
+            "channel": "whatsapp",
+            "text": "That's the WeWork desk. I'll dig the invoice out tomorrow.",
+            "label": "waiting",
+            "reason": "client will follow up",
+            "money_change": false,
+            "status": "open",
+            "resolved_by": null,
+            "decision": null,
+            "received_at": "2026-12-05T15:10:17.968639+00:00"
+          }
+        ],
+        "cleared": [
+          {
+            "id": "RP001",
+            "question_id": "Q001",
+            "transaction_id": "T005",
+            "channel": "voice",
+            "text": "Yes, that's the new Dell laptop for the studio. I'll forward the invoice now, it's attached.",
+            "label": "cleared",
+            "reason": "client confirmed",
+            "money_change": false,
+            "status": "resolved",
+            "resolved_by": "agent",
+            "decision": "cleared",
+            "received_at": "2026-12-05T15:10:17.961862+00:00"
+          }
+        ]
       }
     },
     {
@@ -661,11 +1222,11 @@
         "status": "open",
         "resolved_by": null,
         "decision": null,
-        "received_at": "2026-12-05T15:03:54.580170+00:00"
+        "received_at": "2026-12-05T15:10:17.975351+00:00"
       }
     },
     {
-      "label": "Gaps after replies",
+      "label": "Gaps after reply for T010",
       "method": "GET",
       "path": "/gaps",
       "body": null,
@@ -748,7 +1309,7 @@
       ]
     },
     {
-      "label": "Fiona's review queue after replies",
+      "label": "Fiona's review queue after reply for T010",
       "method": "GET",
       "path": "/review",
       "body": null,
@@ -764,7 +1325,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523007+00:00"
+            "created_at": "2026-12-05T15:10:17.932994+00:00"
           },
           {
             "id": "Q005",
@@ -776,7 +1337,7 @@
             "approved_by": null,
             "approved_at": null,
             "sent_at": null,
-            "created_at": "2026-12-05T15:03:54.523043+00:00"
+            "created_at": "2026-12-05T15:10:17.933030+00:00"
           }
         ],
         "held": [
@@ -792,7 +1353,7 @@
             "status": "open",
             "resolved_by": null,
             "decision": null,
-            "received_at": "2026-12-05T15:03:54.580170+00:00"
+            "received_at": "2026-12-05T15:10:17.975351+00:00"
           }
         ],
         "waiting": [
@@ -808,7 +1369,7 @@
             "status": "open",
             "resolved_by": null,
             "decision": null,
-            "received_at": "2026-12-05T15:03:54.576493+00:00"
+            "received_at": "2026-12-05T15:10:17.968639+00:00"
           }
         ],
         "cleared": [
@@ -824,7 +1385,7 @@
             "status": "resolved",
             "resolved_by": "agent",
             "decision": "cleared",
-            "received_at": "2026-12-05T15:03:54.573708+00:00"
+            "received_at": "2026-12-05T15:10:17.961862+00:00"
           }
         ]
       }

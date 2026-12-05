@@ -60,12 +60,9 @@ export default function Home() {
   const doReply = (body: ReplyIn) => async () => {
     await backend.reply(body);
   };
-  const doPlayReplies = async () => {
-    const sent = new Set(questions.filter((q) => q.status !== "draft").map((q) => q.id));
-    for (const r of backend.recordedReplies()) {
-      if (r.question_id && sent.has(r.question_id)) await backend.reply(r);
-    }
-  };
+  const nextRecordedReply = backend
+    .recordedReplies()
+    .find((r) => backend.canRun("/webhook/reply", r));
 
   const approvedQuestions = questions.filter((q) => q.status !== "draft");
   const receiptFor = (tid: string) => {
@@ -163,7 +160,7 @@ export default function Home() {
       {ingest && (
         <section>
           <h2>3. Guess-first questions</h2>
-          <button disabled={busy} onClick={() => act(doDraft)}>
+          <button disabled={busy || !backend.canRun("/questions/draft")} onClick={() => act(doDraft)}>
             POST /questions/draft
           </button>
           <p className="muted small">Nothing is sent until Fiona approves it.</p>
@@ -177,7 +174,11 @@ export default function Home() {
               </div>
               <p>{q.text}</p>
               {q.status === "draft" ? (
-                <button disabled={busy} onClick={() => act(doApprove(q.id))}>
+                <button
+                  disabled={busy || !backend.canRun(`/questions/${q.id}/approve`)}
+                  title={mode === "replay" ? "Replay only allows the next recorded step" : undefined}
+                  onClick={() => act(doApprove(q.id))}
+                >
                   Approve as Fiona
                 </button>
               ) : (
@@ -192,8 +193,13 @@ export default function Home() {
         <section>
           <h2>4. Client replies (n8n → POST /webhook/reply)</h2>
           {mode === "replay" ? (
-            <button disabled={busy} onClick={() => act(doPlayReplies)}>
-              Play recorded replies
+            <button
+              disabled={busy || !nextRecordedReply}
+              onClick={() => nextRecordedReply && act(doReply(nextRecordedReply))}
+            >
+              {nextRecordedReply
+                ? `Play next recorded reply (${nextRecordedReply.question_id})`
+                : "No recorded reply is next"}
             </button>
           ) : (
             <form

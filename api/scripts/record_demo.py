@@ -47,11 +47,11 @@ def main() -> None:
     for tid in REPLIES:
         call("POST", f"/questions/{by_tx[tid]['id']}/approve", {"approved_by": "fiona"},
              label=f"Fiona approves question for {tid}")
-    snapshot("after approval")
+        snapshot(f"after approving {tid}")
     for tid, (channel, text) in REPLIES.items():
         call("POST", "/webhook/reply", {"question_id": by_tx[tid]["id"], "channel": channel, "text": text},
              label=f"n8n posts client reply for {tid}")
-    snapshot("after replies")
+        snapshot(f"after reply for {tid}")
 
     OUT.write_text(json.dumps({"steps": steps}, indent=2) + "\n")
     print(f"wrote {OUT} ({len(steps)} steps)")

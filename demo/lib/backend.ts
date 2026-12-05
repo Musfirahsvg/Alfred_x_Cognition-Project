@@ -21,6 +21,8 @@ export interface Backend {
   reply(body: ReplyIn): Promise<ReviewItem>;
   review(): Promise<ReviewQueue>;
   recordedReplies(): ReplyIn[];
+  /** Whether this mutation can run now (replay only allows the next recorded one). */
+  canRun(path: string, body?: { question_id?: string }): boolean;
 }
 
 const steps = (demo as { steps: RecordedStep[] }).steps;
@@ -30,8 +32,8 @@ function recordedReplies(): ReplyIn[] {
 }
 
 export function liveBackend(baseUrl: string = API_URL): Backend {
-  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(`${baseUrl}${path}`, {
+  async function call<T>(method: string, path: string, body?: unknown, base = baseUrl): Promise<T> {
+    const res = await fetch(`${base}${path}`, {
       method,
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -48,33 +50,42 @@ export function liveBackend(baseUrl: string = API_URL): Backend {
     draft: () => call("POST", "/questions/draft"),
     approve: (id, approvedBy) =>
       call("POST", `/questions/${id}/approve`, { approved_by: approvedBy }),
-    reply: (body) => call("POST", "/webhook/reply", body),
+    reply: (body) => call("POST", "/api/simulate-reply", body, ""),
     review: () => call("GET", "/review"),
     recordedReplies,
+    canRun: () => true,
   };
 }
 
 /**
  * Replays responses recorded in demo.json; no network calls.
- * Mutations (POST) advance a cursor; reads (GET) return the latest recorded
- * snapshot before the next unplayed mutation.
+ * Only the next recorded mutation (POST) can run, so the UI can't diverge from
+ * the recording; reads (GET) return the snapshot recorded after the last one.
  */
 export function replayBackend(): Backend {
   let cursor = -1;
 
-  function mutate<T>(path: string, match?: (s: RecordedStep) => boolean): T {
-    const idx = steps.findIndex(
-      (s) => s.method === "POST" && s.path === path && (!match || match(s)),
-    );
-    if (idx === -1) throw new Error(`POST ${path} is not in the recording`);
-    cursor = Math.max(cursor, idx);
+  const nextMutation = () => steps.findIndex((s, i) => i > cursor && s.method === "POST");
+
+  function matches(step: RecordedStep | undefined, path: string, body?: { question_id?: string }) {
+    if (!step || step.path !== path) return false;
+    return !body?.question_id || (step.body as ReplyIn | null)?.question_id === body.question_id;
+  }
+
+  function mutate<T>(path: string, body?: { question_id?: string }): T {
+    if (path === "/ingest") cursor = -1;
+    const idx = nextMutation();
+    if (!matches(steps[idx], path, body)) {
+      throw new Error(`POST ${path} is not the next step in the recording`);
+    }
+    cursor = idx;
     return structuredClone(steps[idx].response) as T;
   }
 
   function read<T>(path: string): T {
-    const next = steps.findIndex((s, i) => i > cursor && s.method === "POST");
+    const next = nextMutation();
     const end = next === -1 ? steps.length : next;
-    for (let i = end - 1; i >= 0; i--) {
+    for (let i = end - 1; i > cursor; i--) {
       if (steps[i].method === "GET" && steps[i].path === path) {
         return structuredClone(steps[i].response) as T;
       }
@@ -98,11 +109,9 @@ export function replayBackend(): Backend {
     gaps: () => later(() => read("/gaps")),
     draft: () => later(() => mutate("/questions/draft")),
     approve: (id) => later(() => mutate(`/questions/${id}/approve`)),
-    reply: (body) =>
-      later(() =>
-        mutate("/webhook/reply", (s) => (s.body as ReplyIn).question_id === body.question_id),
-      ),
+    reply: (body) => later(() => mutate("/webhook/reply", body)),
     review: () => later(() => read("/review")),
     recordedReplies,
+    canRun: (path, body) => path === "/ingest" || matches(steps[nextMutation()], path, body),
   };
 }
