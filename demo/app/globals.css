@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f6f7f9; color: #1d2330; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+header { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { font-size: 18px; margin-top: 28px; }
+h3 { font-size: 15px; }
+.muted { color: #667085; }
+.small { font-size: 13px; }
+.error { color: #b42318; background: #fef3f2; padding: 8px 12px; border-radius: 6px; }
+.controls { display: flex; gap: 12px; align-items: center; }
+.toggle { display: inline-flex; border: 1px solid #d0d5dd; border-radius: 8px; overflow: hidden; }
+.toggle button { border: 0; border-radius: 0; background: #fff; color: #344054; }
+.toggle button.on { background: #1d2330; color: #fff; }
+button { background: #1d2330; color: #fff; border: 1px solid #1d2330; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-size: 14px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+input { padding: 7px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 14px; }
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eaecf0; font-size: 14px; }
+.card { background: #fff; border: 1px solid #eaecf0; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.card.danger { border-color: #fda29b; }
+.card p { margin: 8px 0; }
+.row { display: flex; gap: 8px; align-items: center; }
+.grow { flex: 1; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eaecf0; }
+.pill.high { background: #fee4e2; color: #b42318; }
+.pill.medium { background: #fef0c7; color: #93370d; }
+.pill.low, .pill.approved { background: #d1fadf; color: #05603a; }
+.pill.draft { background: #e0eaff; color: #1d2939; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
