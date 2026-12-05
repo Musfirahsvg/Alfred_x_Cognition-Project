@@ -26,6 +26,9 @@ from app.classify import classify_reply
         ("Yes, but the receipt isn't attached", "held"),
         ("Yes, but I did not attach the receipt", "held"),
         ("Yes, the invoice hasn't been sent; I'll send it tomorrow", "waiting"),
+        ("Haven't sent the original but a copy is attached", "cleared"),
+        ("I haven't sent the original, and the copy isn't attached", "held"),
+        ("I haven't sent the original but a copy is attached. Update the sort code.", "held"),
     ],
 )
 def test_classify(text, status):

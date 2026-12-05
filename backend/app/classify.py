@@ -18,6 +18,11 @@ NO_PROOF_RE = re.compile(
     r"|\b(?:didn'?t|haven'?t|hasn'?t|did not|have not|has not)\s+(?:attach(?:ed)?|send|sent|upload(?:ed)?)\b",
     re.I,
 )
+ATTACHED_COPY_RE = re.compile(
+    r"(?:^|[.!;,]\s*|\bbut\s+)(?:a|the) copy(?: of the (?:receipt|invoice))? "
+    r"(?:is|was|has been) (?:attached|sent|uploaded)\b",
+    re.I,
+)
 WAITING_RE = re.compile(
     r"\b(will|i'?ll|we'?ll|later|tomorrow|tonight|next week|monday|tuesday|wednesday|thursday|friday|"
     r"need to (check|find|look|ask)|let me (check|find|look)|looking for|not sure yet|bear with|soon|"
@@ -41,7 +46,7 @@ def classify_reply(text: str) -> tuple[ReplyStatus, str, bool]:
         return "held", "Client disagrees with our guess: accountant to review", False
     if WAITING_RE.search(text):
         return "waiting", "Client will follow up", False
-    if NO_PROOF_RE.search(text):
+    if NO_PROOF_RE.search(text) and not ATTACHED_COPY_RE.search(text):
         return "held", "Client has not provided a receipt or invoice", False
     if CLEARED_RE.search(text):
         return "cleared", "Client confirmed the guess", False
