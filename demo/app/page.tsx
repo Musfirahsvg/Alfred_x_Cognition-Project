@@ -182,7 +182,17 @@ export default function Home() {
                   Approve as Fiona
                 </button>
               ) : (
-                <p className="muted small">Approved by {q.approved_by}</p>
+                <p className="muted small">
+                  Approved by {q.approved_by}
+                  {gaps.find((g) => g.transaction.id === q.transaction_id)?.status === "send_failed" && (
+                    <>
+                      {" · delivery to n8n failed "}
+                      <button disabled={busy} onClick={() => act(doApprove(q.id))}>
+                        Retry delivery
+                      </button>
+                    </>
+                  )}
+                </p>
               )}
             </div>
           ))}
