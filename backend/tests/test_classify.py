@@ -37,6 +37,13 @@ def test_classify(text, status):
         "yes - IBAN GB33BUKB20201555555555 for the refund",
         "Spot on. Can you update payment details for the supplier?",
         "Yes, and please change the payee to my other company",
+        "Yes, update the payee",
+        "Correct, please use a new payee",
+        "Yes, change our bank details",
+        "Confirmed, update your sort-code",
+        "Correct, please use our new account number",
+        "Yes, receipt attached. Please use our new banking details for future invoices.",
+        "Yes, receipt attached. Please use our new bank details for future invoices.",
     ],
 )
 def test_bank_details_always_held(text):

@@ -9,8 +9,9 @@ import re
 AGENT_ACTORS = {"", "agent", "alfred", "callback", "ai", "bot", "system", "llm", "auto", "n8n"}
 
 BANK_DETAILS_RE = re.compile(
-    r"\b(bank details?|bank account|account (number|no\.?|details)|sort ?code|iban|swift|bic|"
-    r"routing number|new account|different account|change (of |my |our |the )?(bank|account|payee)|"
+    r"\b(bank(?:ing)? details?|bank accounts?|account (numbers?|no\.?|details)|sort[ -]?codes?|iban|swift|bic|"
+    r"routing number|new account|different account|(?:change|update|replace) "
+    r"(?:of |to )?(?:(?:my|our|the|your|a) )?(?:bank|account|payee)|(?:new|different) payee|"
     r"(update|updated|change|changed|new) (bank|payment) (details|info|information))\b",
     re.IGNORECASE,
 )
