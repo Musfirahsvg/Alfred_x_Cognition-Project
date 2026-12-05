@@ -17,9 +17,10 @@ REFERENCE_RE = re.compile(
 RETRACTION_RE = re.compile(r"\b(forgot to (?:attach|send)|scratch that|wrong (?:file|receipt)|ignore that)\b", re.I)
 NO_PROOF_RE = re.compile(
     r"\bno\s+(receipts?|invoices?)\b"
-    r"|\b(?:receipts?|invoices?)\s+(?:(?:isn'?t|aren'?t|wasn'?t|weren'?t)|"
-    r"(?:is|are|was|were|has been|have been)\s+not|hasn'?t been|haven'?t been)\s+(?:attached|sent|uploaded)\b"
-    r"|\b(?:didn'?t|haven'?t|hasn'?t|did not|have not|has not)\s+(?:attach(?:ed)?|send|sent|upload(?:ed)?)\b",
+    r"|\b(?:not|isn['’]?t|aren['’]?t|wasn['’]?t|weren['’]?t|hasn['’]?t been|haven['’]?t been)"
+    r"\s+(?:attached|sent|uploaded|included)\b"
+    r"|\b(?:didn['’]?t|haven['’]?t|hasn['’]?t|did not|have not|has not)"
+    r"\s+(?:attach(?:ed)?|send|sent|upload(?:ed)?|include(?:d)?)\b",
     re.I,
 )
 ATTACHED_COPY_RE = re.compile(
@@ -53,7 +54,8 @@ def classify_reply(text: str) -> tuple[ReplyStatus, str, bool]:
         return "held", "Client disagrees with our guess: accountant to review", False
     if WAITING_RE.search(text):
         return "waiting", "Client will follow up", False
-    if NO_PROOF_RE.search(text) and not ATTACHED_COPY_RE.search(text):
+    denials = list(NO_PROOF_RE.finditer(text))
+    if denials and not ATTACHED_COPY_RE.search(text, denials[-1].end()):
         return "held", "Client has not provided a receipt or invoice", False
     if CLEARED_RE.search(text):
         return "cleared", "Client confirmed the guess", False

@@ -30,6 +30,12 @@ from app.classify import classify_reply
         ("Haven't sent the original but a copy is attached", "cleared"),
         ("I haven't sent the original, and the copy isn't attached", "held"),
         ("I haven't sent the original but a copy is attached. Update the sort code.", "held"),
+        ("Invoice no. 4831 not attached", "held"),
+        ("Yes, it isn't uploaded", "held"),
+        ("Yes, it wasn’t sent", "held"),
+        ("Correct, reference no. 4831; not included", "held"),
+        ("Invoice no. 4831 not attached; I'll send it tomorrow", "waiting"),
+        ("The copy is attached. Actually it isn't attached.", "held"),
     ],
 )
 def test_classify(text, status):
