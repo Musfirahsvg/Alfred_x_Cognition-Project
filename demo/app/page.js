@@ -2,8 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { API_URL, liveSource, replaySource } from "@/lib/source";
+import { Alert, Check, Clock, Message, Mic, Play, Radio, Receipt, Send, Shield, Sparkles, Upload, X } from "./icons";
 
-const money = (n) => `£${Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2 })}`;
+const money = (n) => `£${Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const shortDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const initials = (s) =>
+  s
+    .replace(/[^A-Za-z ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
 
 function initialMode() {
   if (typeof window !== "undefined") {
@@ -67,144 +78,294 @@ export default function Home() {
     });
 
   const replyText = (q) => drafts[q.id] ?? source?.scriptedReply(q.id)?.text ?? "";
+  const review = data.review || { questions_to_approve: [], held: [], waiting: [], cleared: [] };
+  const atRisk = data.gaps.reduce((sum, g) => sum + Math.abs(g.transaction.amount), 0);
+  const maxScore = Math.max(1, ...data.gaps.map((g) => g.risk_score));
+  const steps = [
+    { n: 1, title: "Ingest", text: "Bank feed + receipt OCR", done: !!data.ingest || data.gaps.length > 0 },
+    { n: 2, title: "Draft", text: "Guess-first questions", done: data.questions.length > 0 },
+    { n: 3, title: "Approve", text: "Fiona signs off", done: data.questions.some((q) => q.status !== "draft") },
+    { n: 4, title: "Review", text: "Replies triaged", done: review.held.length + review.waiting.length + review.cleared.length > 0 },
+  ];
 
   return (
-    <main>
-      <header>
-        <div>
-          <h1>Alfred — missing receipts</h1>
-          <p className="muted">Nothing reaches a client until an accountant approves it. Money changes always wait for a human.</p>
+    <>
+      <nav className="nav">
+        <div className="brand">
+          <span className="logo">A</span>
+          <span>
+            <strong>Alfred</strong>
+            <span className="brand-sub">× Cognition</span>
+          </span>
         </div>
-        <div className="controls">
-          <div className="toggle" role="group" aria-label="Data source">
-            <button className={mode === "replay" ? "on" : ""} onClick={() => setMode("replay")}>Replay</button>
+        <div className="nav-right">
+          <div className="segmented" role="group" aria-label="Data source">
+            <button className={mode === "replay" ? "on" : ""} onClick={() => setMode("replay")}>
+              <Play size={13} /> Replay
+            </button>
             <button
               className={mode === "live" ? "on" : ""}
               onClick={() => setMode("live")}
               disabled={!API_URL}
-              title={API_URL ? API_URL : "Set NEXT_PUBLIC_API_URL to enable live mode"}
+              title={API_URL || "Set NEXT_PUBLIC_API_URL to enable live mode"}
             >
-              Live
+              <Radio size={13} /> Live
             </button>
           </div>
-          <label>
-            Approver <input value={approver} onChange={(e) => setApprover(e.target.value)} />
+          <label className="approver" title="Name recorded on approvals">
+            <span className="avatar">{initials(approver || "?") || "?"}</span>
+            <input value={approver} onChange={(e) => setApprover(e.target.value)} aria-label="Approver" />
           </label>
         </div>
-      </header>
+      </nav>
 
-      <p className="muted small">
-        {mode === "live" ? `Live: ${API_URL}` : "Replay: recorded run from demo.json (no backend)"}
-      </p>
-      {error && <p className="error">{error}</p>}
-
-      <section className="actions">
-        <button disabled={busy || !source} onClick={ingest}>1. Ingest bank feed + receipts</button>
-        <button disabled={busy || !source || !data.gaps.length} onClick={() => run(() => source.draft())}>
-          2. Draft questions
-        </button>
-      </section>
-
-      {data.ingest && (
-        <p className="muted">
-          {data.ingest.transactions} transactions, {data.ingest.receipts} receipts OCR’d, {data.ingest.matched} matched,{" "}
-          {data.ingest.gaps} gaps.
-        </p>
-      )}
-
-      <section>
-        <h2>Gaps <span className="muted small">ranked by amount × VAT risk</span></h2>
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Transaction</th><th>Amount</th><th>VAT risk</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            {data.gaps.map((g) => (
-              <tr key={g.transaction.id}>
-                <td>{g.transaction.date}</td>
-                <td>{g.transaction.description}</td>
-                <td>{money(g.transaction.amount)}</td>
-                <td><span className={`pill ${g.vat_risk}`}>{g.vat_risk}</span></td>
-                <td>{g.status}</td>
-              </tr>
-            ))}
-            {!data.gaps.length && <tr><td colSpan={5} className="muted">Run ingest to find gaps.</td></tr>}
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2>Questions</h2>
-        {data.questions.map((q) => (
-          <div key={q.id} className="card">
-            <div className="row">
-              <strong>{q.id}</strong>
-              <span className={`pill ${q.status}`}>{q.status}</span>
-              {q.approved_by && <span className="muted small">approved by {q.approved_by}</span>}
-            </div>
-            <p>{q.text}</p>
-            {q.status === "draft" && (
-              <button disabled={busy} onClick={() => run(() => source.approve(q.id, approver))}>Approve & queue</button>
-            )}
-            {(q.status === "approved" || q.status === "sent") && (
-              <div className="row">
-                <input
-                  className="grow"
-                  placeholder={mode === "replay" ? "No recorded reply for this question" : "Client reply (as n8n would post it)"}
-                  value={replyText(q)}
-                  readOnly={mode === "replay"}
-                  onChange={(e) => setDrafts({ ...drafts, [q.id]: e.target.value })}
-                />
-                <button
-                  disabled={busy || !replyText(q)}
-                  onClick={() => run(() => source.simulateReply(q.id, replyText(q), source.scriptedReply(q.id)?.channel))}
-                >
-                  Simulate client reply
-                </button>
-              </div>
-            )}
+      <main>
+        <section className="hero">
+          <div>
+            <span className="eyebrow">{mode === "live" ? `Live · ${API_URL}` : "Replay · recorded run, no backend"}</span>
+            <h1>Missing receipts, chased politely.</h1>
+            <p>
+              Alfred matches receipts to the bank feed, ranks what’s missing by VAT risk and drafts a friendly
+              guess-first question for each gap. Nothing goes out until an accountant approves it.
+            </p>
           </div>
-        ))}
-        {!data.questions.length && <p className="muted">No questions drafted yet.</p>}
-      </section>
+          <div className="guardrail">
+            <Shield size={22} />
+            <div>
+              <strong>Human in the loop</strong>
+              <span>The agent never approves a money change. Bank-detail changes are always held.</span>
+            </div>
+          </div>
+        </section>
 
-      <section>
-        <h2>Fiona’s review queue</h2>
-        {data.review && (
-          <div className="grid">
-            <Column title="Held — needs you" items={data.review.held}>
+        {error && (
+          <div className="toast" role="alert">
+            <Alert /> <span>{error}</span>
+            <button className="icon-btn" onClick={() => setError("")} aria-label="Dismiss">
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        <ol className="stepper">
+          {steps.map((s) => (
+            <li key={s.n} className={s.done ? "done" : ""}>
+              <span className="step-dot">{s.done ? <Check size={14} /> : s.n}</span>
+              <span>
+                <strong>{s.title}</strong>
+                <small>{s.text}</small>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="actions">
+          <button className="btn primary" disabled={busy || !source} onClick={ingest}>
+            <Upload /> Ingest bank feed & receipts
+          </button>
+          <button className="btn" disabled={busy || !source || !data.gaps.length} onClick={() => run(() => source.draft())}>
+            <Sparkles /> Draft questions
+          </button>
+          {busy && <span className="spinner" aria-label="Loading" />}
+        </div>
+
+        <section className="kpis">
+          <Kpi label="Transactions" value={data.ingest?.transactions ?? "—"} />
+          <Kpi
+            label="Receipts matched"
+            value={data.ingest ? `${data.ingest.matched}/${data.ingest.receipts}` : "—"}
+            hint={data.ingest ? "amount · ±3 days · fuzzy merchant" : null}
+          />
+          <Kpi label="Open gaps" value={data.gaps.length} tone={data.gaps.length ? "warn" : ""} />
+          <Kpi label="Unreceipted spend" value={data.gaps.length ? money(atRisk) : "—"} />
+          <Kpi label="Needs Fiona" value={review.questions_to_approve.length + review.held.length} tone={review.held.length ? "danger" : ""} />
+        </section>
+
+        <section className="panel">
+          <header className="panel-head">
+            <h2>Gaps</h2>
+            <span className="muted">Ranked by amount × VAT risk</span>
+          </header>
+          {data.gaps.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Merchant</th>
+                  <th>Date</th>
+                  <th className="num">Amount</th>
+                  <th>VAT risk</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.gaps.map((g) => (
+                  <tr key={g.transaction.id}>
+                    <td>
+                      <div className="merchant">
+                        <span className="m-avatar">{initials(g.transaction.description)}</span>
+                        <span>
+                          <strong>{g.transaction.description}</strong>
+                          <small>{g.transaction.category || "uncategorised"}</small>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="muted">{shortDate(g.transaction.date)}</td>
+                    <td className="num strong">{money(g.transaction.amount)}</td>
+                    <td>
+                      <span className={`pill risk-${g.vat_risk}`}>
+                        <i /> {g.vat_risk}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="bar">
+                        <span style={{ width: `${(g.risk_score / maxScore) * 100}%` }} />
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`status s-${g.status}`}>{g.status}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty icon={<Receipt size={22} />} text="Run ingest to match receipts and surface gaps." />
+          )}
+        </section>
+
+        <section className="panel">
+          <header className="panel-head">
+            <h2>Questions</h2>
+            <span className="muted">
+              {review.questions_to_approve.length} awaiting approval · {data.questions.filter((q) => q.status !== "draft").length} approved
+            </span>
+          </header>
+          {data.questions.length ? (
+            <div className="q-grid">
+              {data.questions.map((q) => {
+                const gap = data.gaps.find((g) => g.transaction.id === q.transaction_id);
+                const channel = source?.scriptedReply(q.id)?.channel;
+                return (
+                  <article key={q.id} className={`q-card q-${q.status}`}>
+                    <div className="q-top">
+                      <span className="q-id">{q.id}</span>
+                      {gap && <span className="muted">{money(gap.transaction.amount)}</span>}
+                      <span className={`status s-${q.status}`}>{q.status}</span>
+                    </div>
+                    <span className="guess">
+                      <Sparkles size={13} /> Our guess: {q.guess}
+                    </span>
+                    <p className="bubble">{q.text}</p>
+                    {q.status === "draft" && (
+                      <button className="btn primary block" disabled={busy} onClick={() => run(() => source.approve(q.id, approver))}>
+                        <Check /> Approve & queue for sending
+                      </button>
+                    )}
+                    {(q.status === "approved" || q.status === "sent") && (
+                      <div className="reply">
+                        <span className="muted small">Approved by {q.approved_by} · in n8n outbox</span>
+                        <div className="reply-row">
+                          <span className="chan">{channel === "voice" ? <Mic size={14} /> : <Message size={14} />}</span>
+                          <input
+                            placeholder={mode === "replay" ? "No recorded reply" : "Client reply, as n8n would post it"}
+                            value={replyText(q)}
+                            readOnly={mode === "replay"}
+                            onChange={(e) => setDrafts({ ...drafts, [q.id]: e.target.value })}
+                          />
+                          <button
+                            className="btn"
+                            disabled={busy || !replyText(q)}
+                            onClick={() => run(() => source.simulateReply(q.id, replyText(q), channel))}
+                          >
+                            <Send /> Reply
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {q.status === "answered" && <span className="muted small">Client replied · see review board</span>}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <Empty icon={<Sparkles size={22} />} text="Draft questions once gaps are found." />
+          )}
+        </section>
+
+        <section className="panel">
+          <header className="panel-head">
+            <h2>Fiona’s review queue</h2>
+            <span className="muted">Client replies sorted by Alfred</span>
+          </header>
+          <div className="board">
+            <Column tone="held" icon={<Alert size={15} />} title="Held — needs you" items={review.held}>
               {(r) => (
                 <div className="row">
-                  <button disabled={busy} onClick={() => run(() => source.resolve(r.id, approver, "accepted"))}>Accept</button>
-                  <button disabled={busy} onClick={() => run(() => source.resolve(r.id, approver, "rejected"))}>Reject</button>
+                  <button className="btn success" disabled={busy} onClick={() => run(() => source.resolve(r.id, approver, "accepted"))}>
+                    <Check /> Accept
+                  </button>
+                  <button className="btn ghost" disabled={busy} onClick={() => run(() => source.resolve(r.id, approver, "rejected"))}>
+                    <X /> Reject
+                  </button>
                 </div>
               )}
             </Column>
-            <Column title="Waiting on client" items={data.review.waiting} />
-            <Column title="Cleared" items={data.review.cleared} />
+            <Column tone="waiting" icon={<Clock size={15} />} title="Waiting on client" items={review.waiting} />
+            <Column tone="cleared" icon={<Check size={15} />} title="Cleared" items={review.cleared} />
           </div>
-        )}
-      </section>
-    </main>
+        </section>
+
+        <footer className="foot">Alfred × Cognition · demo data only</footer>
+      </main>
+    </>
   );
 }
 
-function Column({ title, items, children }) {
+function Kpi({ label, value, hint, tone = "" }) {
   return (
-    <div>
-      <h3>{title} <span className="muted small">({items.length})</span></h3>
+    <div className={`kpi ${tone}`}>
+      <span className="kpi-label">{label}</span>
+      <span className="kpi-value">{value}</span>
+      {hint && <span className="kpi-hint">{hint}</span>}
+    </div>
+  );
+}
+
+function Empty({ icon, text }) {
+  return (
+    <div className="empty">
+      <span>{icon}</span>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+function Column({ tone, icon, title, items, children }) {
+  return (
+    <div className={`col col-${tone}`}>
+      <h3>
+        {icon} {title} <span className="count">{items.length}</span>
+      </h3>
       {items.map((r) => (
-        <div key={r.id} className={`card ${r.money_change ? "danger" : ""}`}>
-          <div className="row">
-            <strong>{r.question_id}</strong>
-            <span className="muted small">{r.channel}</span>
-            {r.money_change && <span className="pill high">money change</span>}
+        <div key={r.id} className={`r-card ${r.money_change ? "money" : ""}`}>
+          {r.money_change && (
+            <div className="money-banner">
+              <Shield size={14} /> Money change: human approval required
+            </div>
+          )}
+          <div className="r-top">
+            <span className="q-id">{r.question_id}</span>
+            <span className="chan-tag">
+              {r.channel === "voice" ? <Mic size={12} /> : <Message size={12} />} {r.channel}
+            </span>
           </div>
-          <p>“{r.text}”</p>
+          <p className="quote">“{r.text}”</p>
           <p className="muted small">{r.reason}</p>
           {children?.(r)}
         </div>
       ))}
+      {!items.length && <p className="col-empty">Nothing here</p>}
     </div>
   );
 }
