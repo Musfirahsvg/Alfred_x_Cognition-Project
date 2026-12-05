@@ -3,7 +3,12 @@ import re
 from .guardrails import mentions_bank_details, mentions_money_change
 from .models import ReplyStatus
 
-NEGATIVE_RE = re.compile(r"^\s*(no|nope|nah|not|wrong|incorrect)\b|\bthat'?s not (right|correct)\b", re.I)
+NEGATIVE_RE = re.compile(
+    r"(^|[.!?,;:]|\b(sorry|oh|um|actually|well))\s*(no|nope|nah)\b"
+    r"|^\s*not\b|\b(wrong|incorrect|personal|private)\b"
+    r"|\b(that'?s|it'?s|it was|was) not\b|\bnot (right|correct|business|ours|mine)\b|\bwasn'?t\b",
+    re.I,
+)
 WAITING_RE = re.compile(
     r"\b(will|i'?ll|we'?ll|later|tomorrow|tonight|next week|monday|tuesday|wednesday|thursday|friday|"
     r"need to (check|find|look|ask)|let me (check|find|look)|looking for|not sure yet|bear with|soon|"

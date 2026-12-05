@@ -12,6 +12,10 @@ from app.classify import classify_reply
         ("Let me check with my partner", "waiting"),
         ("No, that was a personal purchase", "held"),
         ("hmm", "held"),
+        ("Sorry, no, that was personal fuel. Receipt attached", "held"),
+        ("Receipt attached but it wasn't for the business", "held"),
+        ("Yes, that's not a problem, receipt attached", "held"),
+        ("Yes, it's the monitor. Receipt attached", "cleared"),
     ],
 )
 def test_classify(text, status):
