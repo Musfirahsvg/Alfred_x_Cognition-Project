@@ -129,3 +129,53 @@ def test_webhook_secret(ingested, sent_question, monkeypatch):
 def test_empty_fixtures_dir_env_uses_bundled_fixtures(client, monkeypatch):
     monkeypatch.setenv("FIXTURES_DIR", "")
     assert client.post("/ingest").status_code == 200
+
+
+ACCOUNTANT_ROUTES = [
+    ("post", "/ingest"),
+    ("get", "/gaps"),
+    ("post", "/questions/draft"),
+    ("get", "/questions"),
+    ("post", "/questions/q_t007/approve"),
+    ("get", "/review"),
+    ("post", "/review/r_0001/resolve"),
+]
+
+
+@pytest.mark.parametrize("method, path", ACCOUNTANT_ROUTES)
+def test_accountant_routes_require_api_key(client, monkeypatch, method, path):
+    monkeypatch.setenv("ACCOUNTANT_API_KEY", "k")
+    assert getattr(client, method)(path).status_code == 401
+    assert getattr(client, method)(path, headers={"X-API-Key": "wrong"}).status_code == 401
+
+
+def test_api_key_allows_full_flow(client, monkeypatch):
+    monkeypatch.setenv("ACCOUNTANT_API_KEY", "k")
+    monkeypatch.setenv("WEBHOOK_SECRET", "s")
+    h = {"X-API-Key": "k"}
+    assert client.post("/ingest", headers=h).status_code == 200
+    client.post("/questions/draft", headers=h)
+    assert client.post("/questions/q_t007/approve", json={"approved_by": "fiona"}, headers=h).status_code == 200
+    assert client.get("/outbox").status_code == 401
+    assert client.get("/outbox", headers=h).status_code == 401  # outbox is for n8n only
+    assert len(client.get("/outbox", headers={"X-Webhook-Secret": "s"}).json()) == 1
+    body = {"question_id": "q_t007", "text": "yes, attached"}
+    assert client.post("/webhook/reply", json=body).status_code == 401
+    assert client.post("/webhook/reply", json=body, headers=h).status_code == 200  # accountant logs a reply
+
+
+def test_follow_up_question_after_rejection(ingested, sent_question):
+    r = ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "hmm"}).json()
+    assert r["status"] == "held"
+    assert ingested.post("/questions/draft").json() == []  # no new drafts while gaps are held
+    ingested.post(f"/review/{r['id']}/resolve", json={"resolved_by": "fiona", "decision": "rejected"})
+    follow_up = ingested.post("/questions/draft").json()
+    assert [q["id"] for q in follow_up] == ["q_t007_2"]
+
+
+def test_follow_up_reply_after_waiting_supersedes_it(ingested, sent_question):
+    ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "I'll send it tomorrow"})
+    r = ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Yes, receipt attached"})
+    assert r.json()["status"] == "cleared"
+    review = ingested.get("/review").json()
+    assert review["waiting"] == [] and len(review["cleared"]) == 1

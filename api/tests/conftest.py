@@ -9,6 +9,7 @@ from app.store import store
 def _no_llm(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("WEBHOOK_SECRET", raising=False)
+    monkeypatch.delenv("ACCOUNTANT_API_KEY", raising=False)
     store.reset()
 
 

@@ -29,3 +29,7 @@ def cors_origins() -> list[str]:
 
 def webhook_secret() -> str | None:
     return os.getenv("WEBHOOK_SECRET") or None
+
+
+def accountant_api_key() -> str | None:
+    return os.getenv("ACCOUNTANT_API_KEY") or None

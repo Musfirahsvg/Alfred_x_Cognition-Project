@@ -24,10 +24,33 @@ app.add_middleware(
 GAP_STATUS = {"cleared": "cleared", "waiting": "waiting", "held": "held"}
 
 
+def _matches(given: str | None, expected: str | None) -> bool:
+    return bool(expected) and hmac.compare_digest(given or "", expected)
+
+
+def verify_accountant(x_api_key: str | None = Header(default=None)) -> None:
+    key = config.accountant_api_key()
+    if key and not _matches(x_api_key, key):
+        raise HTTPException(401, "Invalid or missing X-API-Key")
+
+
 def verify_webhook(x_webhook_secret: str | None = Header(default=None)) -> None:
     secret = config.webhook_secret()
-    if secret and not hmac.compare_digest(x_webhook_secret or "", secret):
+    if secret and not _matches(x_webhook_secret, secret):
         raise HTTPException(401, "Invalid webhook secret")
+
+
+def verify_reply_sender(
+    x_webhook_secret: str | None = Header(default=None), x_api_key: str | None = Header(default=None)
+) -> None:
+    """n8n posts with the webhook secret; an accountant may also log a reply with their API key."""
+    secret, key = config.webhook_secret(), config.accountant_api_key()
+    if not (secret or key) or _matches(x_webhook_secret, secret) or _matches(x_api_key, key):
+        return
+    raise HTTPException(401, "Invalid webhook secret or API key")
+
+
+accountant = [Depends(verify_accountant)]
 
 
 def _human(actor: str, action: str) -> str:
@@ -42,7 +65,7 @@ def health():
     return {"ok": True}
 
 
-@app.post("/ingest")
+@app.post("/ingest", dependencies=accountant)
 def ingest():
     root = config.fixtures_dir()
     csv_path = root / "transactions.csv"
@@ -69,27 +92,29 @@ def ingest():
     }
 
 
-@app.get("/gaps")
+@app.get("/gaps", dependencies=accountant)
 def gaps(include_cleared: bool = False):
     return [g for g in store.gaps.values() if include_cleared or g.status != "cleared"]
 
 
-@app.post("/questions/draft")
+@app.post("/questions/draft", dependencies=accountant)
 def draft_questions():
     drafted = []
     with store.lock:
         for gap in store.gaps.values():
-            qid = f"q_{gap.transaction.id}"
-            if gap.status != "open" or qid in store.questions:
+            txn_id = gap.transaction.id
+            previous = [q for q in store.questions.values() if q.transaction_id == txn_id]
+            if gap.status != "open" or any(q.status != "answered" for q in previous):
                 continue
+            qid = f"q_{txn_id}" if not previous else f"q_{txn_id}_{len(previous) + 1}"
             draft = draft_question(gap)
-            q = Question(id=qid, transaction_id=gap.transaction.id, guess=draft["guess"], text=draft["question"])
+            q = Question(id=qid, transaction_id=txn_id, guess=draft["guess"], text=draft["question"])
             store.questions[qid] = q
             drafted.append(q)
     return drafted
 
 
-@app.get("/questions")
+@app.get("/questions", dependencies=accountant)
 def list_questions(status: str | None = None):
     return [q for q in store.questions.values() if status is None or q.status == status]
 
@@ -101,7 +126,7 @@ def _question(qid: str) -> Question:
     return q
 
 
-@app.post("/questions/{qid}/approve")
+@app.post("/questions/{qid}/approve", dependencies=accountant)
 def approve_question(qid: str, body: ApproveRequest):
     approver = _human(body.approved_by, "Approving a client question")
     with store.lock:
@@ -113,7 +138,7 @@ def approve_question(qid: str, body: ApproveRequest):
     return q
 
 
-@app.get("/outbox")
+@app.get("/outbox", dependencies=[Depends(verify_webhook)])
 def outbox():
     """Approved questions n8n may send. Drafts never appear here."""
     return [q for q in store.questions.values() if q.status == "approved"]
@@ -129,7 +154,7 @@ def mark_sent(qid: str):
     return q
 
 
-@app.post("/webhook/reply", dependencies=[Depends(verify_webhook)])
+@app.post("/webhook/reply", dependencies=[Depends(verify_reply_sender)])
 def webhook_reply(body: ReplyWebhook):
     with store.lock:
         q = _question(body.question_id)
@@ -152,18 +177,22 @@ def webhook_reply(body: ReplyWebhook):
     return reply
 
 
-@app.get("/review")
+@app.get("/review", dependencies=accountant)
 def review():
-    """Fiona's queue: drafts awaiting approval and replies needing a human."""
+    """Fiona's queue: drafts awaiting approval and replies needing a human.
+
+    Waiting/cleared show only the latest reply per question; unresolved held replies always show.
+    """
+    latest = {r.question_id: r for r in store.replies.values()}.values()
     return {
         "questions_to_approve": [q for q in store.questions.values() if q.status == "draft"],
         "held": [r for r in store.replies.values() if r.status == "held" and r.resolution is None],
-        "waiting": [r for r in store.replies.values() if r.status == "waiting"],
-        "cleared": [r for r in store.replies.values() if r.status == "cleared"],
+        "waiting": [r for r in latest if r.status == "waiting"],
+        "cleared": [r for r in latest if r.status == "cleared"],
     }
 
 
-@app.post("/review/{reply_id}/resolve")
+@app.post("/review/{reply_id}/resolve", dependencies=accountant)
 def resolve(reply_id: str, body: ResolveRequest):
     resolver = _human(body.resolved_by, "Resolving a held reply")
     with store.lock:
