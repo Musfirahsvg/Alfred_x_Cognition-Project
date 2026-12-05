@@ -11,7 +11,13 @@ NEGATIVE_RE = re.compile(
     re.I,
 )
 REFERENCE_RE = re.compile(r"\b(receipt|invoice|order|ref(?:erence)?)\s+no\.?\s*[\w/-]*\d[\w/-]*", re.I)
-NO_PROOF_RE = re.compile(r"\bno\s+(receipts?|invoices?)\b", re.I)
+NO_PROOF_RE = re.compile(
+    r"\bno\s+(receipts?|invoices?)\b"
+    r"|\b(?:receipts?|invoices?)\s+(?:(?:isn'?t|aren'?t|wasn'?t|weren'?t)|"
+    r"(?:is|are|was|were|has been|have been)\s+not|hasn'?t been|haven'?t been)\s+(?:attached|sent|uploaded)\b"
+    r"|\b(?:didn'?t|haven'?t|hasn'?t|did not|have not|has not)\s+(?:attach(?:ed)?|send|sent|upload(?:ed)?)\b",
+    re.I,
+)
 WAITING_RE = re.compile(
     r"\b(will|i'?ll|we'?ll|later|tomorrow|tonight|next week|monday|tuesday|wednesday|thursday|friday|"
     r"need to (check|find|look|ask)|let me (check|find|look)|looking for|not sure yet|bear with|soon|"
@@ -36,7 +42,7 @@ def classify_reply(text: str) -> tuple[ReplyStatus, str, bool]:
     if WAITING_RE.search(text):
         return "waiting", "Client will follow up", False
     if NO_PROOF_RE.search(text):
-        return "held", "Client has no receipt or invoice", False
+        return "held", "Client has not provided a receipt or invoice", False
     if CLEARED_RE.search(text):
         return "cleared", "Client confirmed the guess", False
     return "held", "Could not classify confidently: accountant to review", False

@@ -23,6 +23,9 @@ from app.classify import classify_reply
         ("Yes, but to be clear no, it was a different payment", "held"),
         ("Receipt attached, but this looks like fraud", "held"),
         ("No receipt yet, I'll send it tomorrow", "waiting"),
+        ("Yes, but the receipt isn't attached", "held"),
+        ("Yes, but I did not attach the receipt", "held"),
+        ("Yes, the invoice hasn't been sent; I'll send it tomorrow", "waiting"),
     ],
 )
 def test_classify(text, status):
