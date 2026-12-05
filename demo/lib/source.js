@@ -3,17 +3,19 @@
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
-async function call(path, options = {}) {
+async function request(path, options = {}, apiKey = "") {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: { "Content-Type": "application/json", ...(apiKey ? { "X-API-Key": apiKey } : {}), ...(options.headers || {}) },
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.detail || `${res.status} ${res.statusText}`);
   return body;
 }
 
-export function liveSource() {
+// The accountant API key is typed in by the user and kept in sessionStorage; it is never baked into the build.
+export function liveSource(apiKey = "") {
+  const call = (path, options) => request(path, options, apiKey);
   return {
     mode: "live",
     ingest: () => call("/ingest", { method: "POST" }),
@@ -33,12 +35,19 @@ export function liveSource() {
 const AGENT_ACTORS = new Set(["", "agent", "alfred", "ai", "bot", "system", "llm", "auto", "n8n"]);
 
 export function replaySource(demo) {
-  const state = { ingested: false, drafted: false, questions: [], replies: [], gaps: [] };
+  const state = { ingested: false, questions: [], replies: [], gaps: [] };
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const gapStatus = { cleared: "cleared", waiting: "waiting", held: "held" };
   const setGap = (txnId, status) => {
     const g = state.gaps.find((g) => g.transaction.id === txnId);
     if (g) g.status = status;
+  };
+  // Recorded replies are keyed by the original question id; follow-ups (q_x_2) reuse them in order.
+  const nextRecorded = (questionId) => {
+    const baseId = questionId.replace(/_\d+$/, "");
+    const q = state.questions.find((q) => q.id === questionId);
+    const played = state.replies.filter((r) => r.transaction_id === q?.transaction_id).length;
+    return demo.replies.filter((r) => r.question_id === baseId)[played] || null;
   };
   const requireHuman = (actor) => {
     if (AGENT_ACTORS.has((actor || "").trim().toLowerCase())) throw new Error("Only a human accountant can approve");
@@ -46,17 +55,29 @@ export function replaySource(demo) {
   return {
     mode: "replay",
     async ingest() {
-      Object.assign(state, { ingested: true, drafted: false, questions: [], replies: [], gaps: clone(demo.gaps) });
+      Object.assign(state, { ingested: true, questions: [], replies: [], gaps: clone(demo.gaps) });
       return demo.ingest;
     },
     async gaps() {
       return state.gaps.filter((g) => g.status !== "cleared");
     },
     async draft() {
-      if (!state.ingested || state.drafted) return [];
-      state.drafted = true;
-      state.questions = clone(demo.questions);
-      return state.questions;
+      if (!state.ingested) return [];
+      const drafted = [];
+      for (const gap of state.gaps) {
+        const txnId = gap.transaction.id;
+        const previous = state.questions.filter((q) => q.transaction_id === txnId);
+        const recorded = demo.questions.find((q) => q.transaction_id === txnId);
+        if (gap.status !== "open" || !recorded || previous.some((q) => q.status !== "answered")) continue;
+        const q = clone(recorded);
+        if (previous.length) {
+          q.id = `${recorded.id}_${previous.length + 1}`;
+          q.text = `Thanks, just to double-check: ${recorded.text}`;
+        }
+        state.questions.push(q);
+        drafted.push(q);
+      }
+      return drafted;
     },
     async questions() {
       return state.questions;
@@ -70,11 +91,12 @@ export function replaySource(demo) {
       return q;
     },
     async review() {
+      const latest = Object.values(Object.fromEntries(state.replies.map((r) => [r.question_id, r])));
       return {
         questions_to_approve: state.questions.filter((q) => q.status === "draft"),
         held: state.replies.filter((r) => r.status === "held" && !r.resolution),
-        waiting: state.replies.filter((r) => r.status === "waiting"),
-        cleared: state.replies.filter((r) => r.status === "cleared"),
+        waiting: latest.filter((r) => r.status === "waiting"),
+        cleared: latest.filter((r) => r.status === "cleared"),
       };
     },
     async resolve(id, by, decision) {
@@ -85,15 +107,15 @@ export function replaySource(demo) {
       return r;
     },
     async simulateReply(questionId) {
-      const recorded = demo.replies.find((r) => r.question_id === questionId);
+      const recorded = nextRecorded(questionId);
       const q = state.questions.find((q) => q.id === questionId);
       if (!recorded || !q || q.status === "draft") throw new Error("No recorded reply for an approved question");
       q.status = "answered";
-      const reply = clone(recorded);
+      const reply = { ...clone(recorded), id: `r_${String(state.replies.length + 1).padStart(4, "0")}`, question_id: q.id };
       state.replies.push(reply);
       setGap(q.transaction_id, gapStatus[reply.status]);
       return reply;
     },
-    scriptedReply: (questionId) => demo.replies.find((r) => r.question_id === questionId) || null,
+    scriptedReply: (questionId) => nextRecorded(questionId),
   };
 }

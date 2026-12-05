@@ -28,21 +28,29 @@ export default function Home() {
   const [mode, setMode] = useState(null);
   const [demo, setDemo] = useState(null);
   const [approver, setApprover] = useState("fiona");
+  const [apiKey, setApiKey] = useState("");
   const [data, setData] = useState({ gaps: [], questions: [], review: null, ingest: null });
   const [drafts, setDrafts] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setMode(initialMode()), []);
+  useEffect(() => {
+    setMode(initialMode());
+    setApiKey(sessionStorage.getItem("alfred_api_key") || "");
+  }, []);
+  const saveKey = (value) => {
+    setApiKey(value);
+    sessionStorage.setItem("alfred_api_key", value);
+  };
   useEffect(() => {
     fetch("/demo.json").then((r) => r.json()).then(setDemo).catch(() => setError("Could not load demo.json"));
   }, []);
 
   const source = useMemo(() => {
-    if (mode === "live") return liveSource();
+    if (mode === "live") return liveSource(apiKey);
     if (mode === "replay" && demo) return replaySource(demo);
     return null;
-  }, [mode, demo]);
+  }, [mode, demo, apiKey]);
 
   const refresh = useCallback(async () => {
     if (!source) return;
@@ -112,6 +120,16 @@ export default function Home() {
               <Radio size={13} /> Live
             </button>
           </div>
+          {mode === "live" && (
+            <input
+              className="key-input"
+              type="password"
+              placeholder="Accountant API key"
+              value={apiKey}
+              onChange={(e) => saveKey(e.target.value)}
+              aria-label="Accountant API key"
+            />
+          )}
           <label className="approver" title="Name recorded on approvals">
             <span className="avatar">{initials(approver || "?") || "?"}</span>
             <input value={approver} onChange={(e) => setApprover(e.target.value)} aria-label="Approver" />
@@ -262,9 +280,11 @@ export default function Home() {
                         <Check /> Approve & queue for sending
                       </button>
                     )}
-                    {(q.status === "approved" || q.status === "sent") && (
+                    {(q.status === "approved" || q.status === "sent" || (q.status === "answered" && gap?.status === "waiting")) && (
                       <div className="reply">
-                        <span className="muted small">Approved by {q.approved_by} · in n8n outbox</span>
+                        <span className="muted small">
+                          {q.status === "answered" ? "Client said they’ll follow up" : `Approved by ${q.approved_by} · in n8n outbox`}
+                        </span>
                         <div className="reply-row">
                           <span className="chan">{channel === "voice" ? <Mic size={14} /> : <Message size={14} />}</span>
                           <input
@@ -283,7 +303,9 @@ export default function Home() {
                         </div>
                       </div>
                     )}
-                    {q.status === "answered" && <span className="muted small">Client replied · see review board</span>}
+                    {q.status === "answered" && gap?.status !== "waiting" && (
+                      <span className="muted small">Client replied · see review board</span>
+                    )}
                   </article>
                 );
               })}

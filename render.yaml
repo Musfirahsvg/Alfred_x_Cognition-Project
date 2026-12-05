@@ -15,5 +15,7 @@ services:
         value: gpt-4o-mini
       - key: WEBHOOK_SECRET
         generateValue: true
+      - key: ACCOUNTANT_API_KEY
+        generateValue: true
       - key: CORS_ORIGINS
         sync: false

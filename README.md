@@ -11,6 +11,7 @@ Alfred finds bank transactions with no receipt, drafts a guess-first question fo
 
 - Every approval (`/questions/{id}/approve`, `/review/{id}/resolve`) needs a human name. Agent names such as `agent`, `alfred`, `bot`, `system`, `n8n` or an empty name get **403**. See `api/app/guardrails.py`.
 - A reply that mentions bank details (sort code, IBAN, new account, change of payee...) is **always `held`**, even when it also says "yes". Other money changes (refund, change the amount, transfer...) are held too.
+- Accountant endpoints need `X-API-Key: $ACCOUNTANT_API_KEY`. n8n endpoints need `X-Webhook-Secret: $WEBHOOK_SECRET`. An accountant can also log a reply on `/webhook/reply` with their API key. When a variable is empty, its check is turned off, which is only meant for local dev.
 - Drafts never appear in `/outbox`, so n8n cannot send them. Replies to questions that were never approved are rejected with 409.
 
 The tests in `api/tests` check all of these rules.
@@ -31,7 +32,7 @@ pytest
 | --- | --- | --- |
 | POST | `/ingest` | Load `fixtures/transactions.csv` and OCR `fixtures/receipts/*`. A receipt matches a transaction when the amount is equal (±0.01), the date is within ±3 days and the merchant name is a fuzzy match (score ≥ 70). Calling it again resets all state. |
 | GET | `/gaps` | Unmatched spend, ranked by `amount × VAT-risk weight`. Add `?include_cleared=true` to include cleared ones. |
-| POST | `/questions/draft` | The LLM drafts a guess-first question for each open gap. It uses an OpenAI-compatible client (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `LLM_MODEL`) and falls back to a template when no key is set. |
+| POST | `/questions/draft` | The LLM drafts a guess-first question for each open gap. If an accountant rejects a held reply, the next call drafts a follow-up question (`q_<txn>_2`). It uses an OpenAI-compatible client (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `LLM_MODEL`) and falls back to a template when no key is set. |
 | GET | `/questions` | All questions. Filter with `?status=draft\|approved\|sent\|answered`. |
 | POST | `/questions/{id}/approve` | Body `{"approved_by": "fiona"}`. Moves the question to the outbox. |
 | GET | `/outbox` | Approved questions that n8n may send. |
@@ -45,7 +46,7 @@ State is kept in memory, one process. It is a demo store, not a database.
 
 ## n8n webhook URLs
 
-Replace `$API` with the deployed API URL (for example `https://alfred-api.onrender.com`). When `WEBHOOK_SECRET` is set, every n8n call to the two POST endpoints below must send the header `X-Webhook-Secret: <WEBHOOK_SECRET>`.
+Replace `$API` with the deployed API URL (for example `https://alfred-api.onrender.com`). When `WEBHOOK_SECRET` is set, every n8n call below must send the header `X-Webhook-Secret: <WEBHOOK_SECRET>`.
 
 | When | n8n node | Call |
 | --- | --- | --- |
@@ -74,7 +75,7 @@ To regenerate `demo/public/demo.json` from the real API, run `cd api && python s
 
 ## Deploy
 
-- **API (Render):** `render.yaml` is a Blueprint for `api/Dockerfile`, which installs tesseract. Set `OPENAI_API_KEY` and `CORS_ORIGINS` (the Vercel URL). Render generates `WEBHOOK_SECRET`.
+- **API (Render):** `render.yaml` is a Blueprint for `api/Dockerfile`, which installs tesseract. Set `OPENAI_API_KEY` and `CORS_ORIGINS` (the Vercel URL). Render generates `WEBHOOK_SECRET` and `ACCOUNTANT_API_KEY`. Paste the API key into the demo's Live mode.
 - **Web (Vercel):** set the project root to `demo` and set `NEXT_PUBLIC_API_URL` to the Render URL.
 
 CI (`.github/workflows/ci.yml`) runs `pytest` (with tesseract installed) and `next build` on every PR.

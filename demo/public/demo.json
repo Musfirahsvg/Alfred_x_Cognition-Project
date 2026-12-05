@@ -227,6 +227,18 @@
     },
     {
       "id": "r_0003",
+      "question_id": "q_t010",
+      "transaction_id": "t010",
+      "text": "Here's the WeWork invoice, attached.",
+      "channel": "text",
+      "status": "cleared",
+      "reason": "Client confirmed the guess",
+      "money_change": false,
+      "resolved_by": null,
+      "resolution": null
+    },
+    {
+      "id": "r_0004",
       "question_id": "q_t011",
       "transaction_id": "t011",
       "text": "Yes. By the way Screwfix changed their bank details, can you update the sort code?",
@@ -238,7 +250,7 @@
       "resolution": null
     },
     {
-      "id": "r_0004",
+      "id": "r_0005",
       "question_id": "q_t006",
       "transaction_id": "t006",
       "text": "No, that one was personal fuel.",
