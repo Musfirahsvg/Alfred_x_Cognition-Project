@@ -59,6 +59,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev   # live mode
 npm run dev                                             # replay mode only
 ```
 
+Replay mode only allows the next recorded step, so the UI always matches the recording.
 Regenerate `demo/demo.json` from the current API behaviour with `cd api && .venv/bin/python scripts/record_demo.py`.
 
 ## Deploy
@@ -67,3 +68,5 @@ Regenerate `demo/demo.json` from the current API behaviour with `cd api && .venv
   tesseract). Create it via *New → Blueprint* and fill in the secret env vars. The same
   `api/Dockerfile` also works on Railway (set the service root to `api`).
 - **Demo (Vercel):** set the project root to `demo` and add `NEXT_PUBLIC_API_URL=https://<api-host>`.
+  If the API has `N8N_WEBHOOK_SECRET` set (the Render blueprint generates one), also set it on Vercel
+  (server-side only) so the demo's *Simulate reply* form can reach `/webhook/reply`.
