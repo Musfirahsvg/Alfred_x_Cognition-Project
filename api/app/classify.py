@@ -6,7 +6,7 @@ from .models import ReplyStatus
 NEGATIVE_RE = re.compile(
     r"(^|[.!?,;:]|\b(sorry|oh|um|actually|well))\s*(no|nope|nah)\b"
     r"|^\s*not\b|\b(wrong|incorrect)\b|(?<!not )(?<!wasn't )(?<!wasnt )\b(personal|private)\b"
-    r"|\b(that'?s|it'?s|it was|was) not\b|\bnot (right|correct|business|ours|mine)\b|\bwasn'?t\b(?! (personal|private))",
+    r"|\b(that'?s|it'?s|it was|was) not\b|\bnot (right|correct|business|ours|mine)\b|\bwasn'?t\b(?! (personal|private)\b)",
     re.I,
 )
 WAITING_RE = re.compile(

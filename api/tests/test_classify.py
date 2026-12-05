@@ -15,6 +15,7 @@ from app.classify import classify_reply
         ("Sorry, no, that was personal fuel. Receipt attached", "held"),
         ("Yes, it was for work, not personal. Receipt attached", "cleared"),
         ("Correct, it wasn't personal, receipt attached", "cleared"),
+        ("It wasn't personally approved, but receipt attached", "held"),
         ("Receipt attached but it wasn't for the business", "held"),
         ("Yes, that's not a problem, receipt attached", "held"),
         ("Yes, it's the monitor. Receipt attached", "cleared"),
