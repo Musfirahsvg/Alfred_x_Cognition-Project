@@ -9,7 +9,7 @@ API_DIR = Path(__file__).resolve().parent.parent
 
 
 def fixtures_dir() -> Path:
-    return Path(os.getenv("FIXTURES_DIR", API_DIR / "fixtures"))
+    return Path(os.getenv("FIXTURES_DIR") or API_DIR / "fixtures")
 
 
 def openai_api_key() -> str | None:

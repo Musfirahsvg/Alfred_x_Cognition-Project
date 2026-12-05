@@ -53,3 +53,10 @@ def test_parse_receipt_text_prefers_total_line():
         "Shell\nKings Road\nDate: 21/11/2026\nSubtotal 54.18\nVAT 20% 10.84\nTOTAL 65.02\n"
     )
     assert (merchant, d, amount) == ("Shell", date(2026, 11, 21), 65.02)
+
+
+def test_blank_fixtures_dir_uses_bundled_fixtures(monkeypatch):
+    from app import config
+
+    monkeypatch.setenv("FIXTURES_DIR", "")
+    assert (config.fixtures_dir() / "transactions.csv").exists()
