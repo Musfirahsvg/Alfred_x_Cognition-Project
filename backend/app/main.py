@@ -133,6 +133,8 @@ def approve_question(qid: str, body: ApproveRequest):
         q = _question(qid)
         if q.status != "draft":
             raise HTTPException(409, f"Question {qid} is already {q.status}")
+        if store.gaps[q.transaction_id].status == "cleared":
+            raise HTTPException(409, f"Question {qid} is for an already cleared gap")
         q.status, q.approved_by = "approved", approver
         store.gaps[q.transaction_id].status = "asked"
     return q
@@ -140,8 +142,13 @@ def approve_question(qid: str, body: ApproveRequest):
 
 @app.get("/outbox", dependencies=[Depends(verify_webhook)])
 def outbox():
-    """Approved questions n8n may send. Drafts never appear here."""
-    return [q for q in store.questions.values() if q.status == "approved"]
+    """Approved questions n8n may send for gaps that still need a receipt."""
+    with store.lock:
+        return [q for q in store.questions.values() if _ready_to_send(q)]
+
+
+def _ready_to_send(q: Question) -> bool:
+    return q.status == "approved" and store.gaps[q.transaction_id].status != "cleared"
 
 
 @app.post("/questions/{qid}/sent", dependencies=[Depends(verify_webhook)])
@@ -150,6 +157,8 @@ def mark_sent(qid: str):
         q = _question(qid)
         if q.status != "approved":
             raise HTTPException(409, f"Question {qid} is {q.status}; only approved questions can be sent")
+        if not _ready_to_send(q):
+            raise HTTPException(409, f"Question {qid} is for an already cleared gap")
         q.status = "sent"
     return q
 

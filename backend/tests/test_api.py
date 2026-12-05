@@ -229,3 +229,21 @@ def test_follow_up_reply_after_waiting_supersedes_it(ingested, sent_question):
     assert r.json()["status"] == "cleared"
     review = ingested.get("/review").json()
     assert review["waiting"] == [] and len(review["cleared"]) == 1
+
+
+@pytest.mark.parametrize("approved_before_clearance", [True, False])
+def test_cleared_gap_cannot_send_a_follow_up(ingested, sent_question, approved_before_clearance):
+    held = ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Not ours"}).json()
+    ingested.post(
+        f"/review/{held['id']}/resolve", json={"resolved_by": "Fiona", "decision": "rejected"}
+    ).raise_for_status()
+    follow_up = ingested.post("/questions/draft").json()[0]["id"]
+    approve_url = f"/questions/{follow_up}/approve"
+    if approved_before_clearance:
+        ingested.post(approve_url, json={"approved_by": "Tom"}).raise_for_status()
+        assert [q["id"] for q in ingested.get("/outbox").json()] == [follow_up]
+    ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Yes, receipt attached"}).raise_for_status()
+    if not approved_before_clearance:
+        assert ingested.post(approve_url, json={"approved_by": "Tom"}).status_code == 409
+    assert ingested.get("/outbox").json() == []
+    assert ingested.post(f"/questions/{follow_up}/sent").status_code == 409
