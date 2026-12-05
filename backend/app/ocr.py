@@ -9,7 +9,7 @@ AMOUNT_RE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})")
 VAT_LINE_RE = re.compile(r"^(?:TOTAL\s+)?VAT\b")
 DATE_PATTERNS = [
     (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "%Y-%m-%d"),
-    (re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b"), "%d/%m/%Y"),
+    (re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b"), "%d/%m/%Y"),
     (re.compile(r"\b(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})\b"), "%d %b %Y"),
 ]
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
