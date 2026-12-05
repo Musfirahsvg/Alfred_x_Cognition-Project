@@ -158,7 +158,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .panel-head .muted { font-size: 13px; }
 
 /* table */
+.table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
+@media (max-width: 960px) { table { min-width: 720px; } }
 th {
   text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--muted); font-weight: 600; padding: 10px 20px; background: #fafafd;

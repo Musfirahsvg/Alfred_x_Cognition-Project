@@ -205,6 +205,7 @@ export default function Home() {
             <span className="muted">Ranked by amount × VAT risk</span>
           </header>
           {data.gaps.length ? (
+            <div className="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -247,6 +248,7 @@ export default function Home() {
                 ))}
               </tbody>
             </table>
+            </div>
           ) : (
             <Empty icon={<Receipt size={22} />} text="Run ingest to match receipts and surface gaps." />
           )}
