@@ -11,6 +11,7 @@ NEGATIVE_RE = re.compile(
     re.I,
 )
 REFERENCE_RE = re.compile(r"\b(receipt|invoice|order|ref(?:erence)?)\s+no\.?\s*[\w/-]*\d[\w/-]*", re.I)
+RETRACTION_RE = re.compile(r"\b(forgot to (?:attach|send)|scratch that|wrong (?:file|receipt)|ignore that)\b", re.I)
 NO_PROOF_RE = re.compile(
     r"\bno\s+(receipts?|invoices?)\b"
     r"|\b(?:receipts?|invoices?)\s+(?:(?:isn'?t|aren'?t|wasn'?t|weren'?t)|"
@@ -42,10 +43,13 @@ def classify_reply(text: str) -> tuple[ReplyStatus, str, bool]:
         return "held", "Mentions bank details: always held for the accountant", True
     if mentions_money_change(text):
         return "held", "Requests a money change: needs accountant approval", True
-    if NEGATIVE_RE.search(REFERENCE_RE.sub(" ", text)):
+    without_references = REFERENCE_RE.sub(" ", text)
+    if NEGATIVE_RE.search(RETRACTION_RE.sub(" ", without_references)):
         return "held", "Client disagrees with our guess: accountant to review", False
     if WAITING_RE.search(text):
         return "waiting", "Client will follow up", False
+    if RETRACTION_RE.search(text):
+        return "held", "Client retracted the proof they mentioned", False
     if NO_PROOF_RE.search(text) and not ATTACHED_COPY_RE.search(text):
         return "held", "Client has not provided a receipt or invoice", False
     if CLEARED_RE.search(text):

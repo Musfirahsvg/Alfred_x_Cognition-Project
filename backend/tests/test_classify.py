@@ -36,6 +36,23 @@ def test_classify(text, status):
 
 
 @pytest.mark.parametrize(
+    "text, status",
+    [
+        ("Receipt attached. Oops, forgot to attach it, will send later", "waiting"),
+        ("Attached - actually scratch that, wrong file", "held"),
+        ("Receipt attached. Oops, forgot to attach it.", "held"),
+        ("Receipt attached; I forgot to send it.", "held"),
+        ("Receipt attached. Scratch that.", "held"),
+        ("Receipt attached. Ignore that.", "held"),
+        ("Receipt attached. Wrong receipt; I’ll send the right one tomorrow.", "waiting"),
+        ("Receipt attached. Wrong file; I’ll send it tomorrow. This may be fraud.", "held"),
+    ],
+)
+def test_retracted_proof_is_not_cleared(text, status):
+    assert classify_reply(text)[0] == status
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "Yes correct! Also we've changed bank details, new sort code 12-34-56",
