@@ -12,6 +12,7 @@ from app.models import ReplyClass
         ("Correct, it was the office printer", ReplyClass.cleared),
         ("Yes, that's correct. No problem, receipt attached", ReplyClass.cleared),
         ("No problem, receipt attached", ReplyClass.cleared),
+        ("Sorry, no receipt attached", ReplyClass.held),
         ("I'll send it over tomorrow", ReplyClass.waiting),
         ("Yes, will look for the receipt next week", ReplyClass.waiting),
         ("Hmm", ReplyClass.held),
