@@ -68,5 +68,6 @@ Regenerate `demo/demo.json` from the current API behaviour with `cd api && .venv
   tesseract). Create it via *New → Blueprint* and fill in the secret env vars. The same
   `api/Dockerfile` also works on Railway (set the service root to `api`).
 - **Demo (Vercel):** set the project root to `demo` and add `NEXT_PUBLIC_API_URL=https://<api-host>`.
-  If the API has `N8N_WEBHOOK_SECRET` set (the Render blueprint generates one), also set it on Vercel
-  (server-side only) so the demo's *Simulate reply* form can reach `/webhook/reply`.
+  The demo's *Simulate reply* form is off by default because anyone reaching it could forge client
+  replies. To enable it, set `ENABLE_REPLY_SIMULATION=true` and, if the API has `N8N_WEBHOOK_SECRET`
+  set (the Render blueprint generates one), the same `N8N_WEBHOOK_SECRET` on Vercel (server-side only).

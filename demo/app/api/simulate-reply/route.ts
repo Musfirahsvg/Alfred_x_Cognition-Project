@@ -1,6 +1,13 @@
 // Forwards a simulated client reply to the API's n8n webhook, adding the
-// webhook secret server-side so it never reaches the browser.
+// webhook secret server-side so it never reaches the browser. Anyone who can
+// reach this route can post replies, so it is off unless explicitly enabled.
 export async function POST(request: Request) {
+  if (process.env.ENABLE_REPLY_SIMULATION !== "true") {
+    return Response.json(
+      { detail: "Reply simulation is disabled (set ENABLE_REPLY_SIMULATION=true)" },
+      { status: 403 },
+    );
+  }
   const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
   if (!apiUrl) return Response.json({ detail: "NEXT_PUBLIC_API_URL is not set" }, { status: 500 });
 
