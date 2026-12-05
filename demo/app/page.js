@@ -261,7 +261,8 @@ export default function Home() {
           </header>
           {data.questions.length ? (
             <div className="q-grid">
-              {data.questions.map((q) => {
+              {data.questions.map((q, i) => {
+                const superseded = data.questions.slice(i + 1).some((later) => later.transaction_id === q.transaction_id);
                 const gap = data.gaps.find((g) => g.transaction.id === q.transaction_id);
                 const channel = source?.scriptedReply(q.id)?.channel;
                 return (
@@ -280,7 +281,7 @@ export default function Home() {
                         <Check /> Approve & queue for sending
                       </button>
                     )}
-                    {(q.status === "approved" || q.status === "sent" || (q.status === "answered" && gap?.status === "waiting")) && (
+                    {(q.status === "approved" || q.status === "sent" || (q.status === "answered" && gap?.status === "waiting" && !superseded)) && (
                       <div className="reply">
                         <span className="muted small">
                           {q.status === "answered" ? "Client said they’ll follow up" : `Approved by ${q.approved_by} · in n8n outbox`}
