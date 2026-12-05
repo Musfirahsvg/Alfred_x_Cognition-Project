@@ -106,7 +106,7 @@ def draft_questions():
             previous = [q for q in store.questions.values() if q.transaction_id == txn_id]
             if gap.status != "open" or any(q.status != "answered" for q in previous):
                 continue
-            qid = f"q_{txn_id}" if not previous else f"q_{txn_id}_{len(previous) + 1}"
+            qid = f"q_{store.run_id}_{txn_id}_{len(previous) + 1}"
             draft = draft_question(gap)
             q = Question(id=qid, transaction_id=txn_id, guess=draft["guess"], text=draft["question"])
             store.questions[qid] = q
@@ -167,7 +167,7 @@ def webhook_reply(body: ReplyWebhook):
         ):
             status, reason = "held", "An earlier reply still needs Fiona’s review"
         reply = Reply(
-            id=f"r_{len(store.replies) + 1:04d}",
+            id=f"r_{store.run_id}_{len(store.replies) + 1:04d}",
             question_id=q.id,
             transaction_id=q.transaction_id,
             text=body.text,

@@ -1,4 +1,5 @@
 import threading
+from uuid import uuid4
 
 from .models import Gap, Match, Question, Receipt, Reply, Transaction
 
@@ -11,6 +12,7 @@ class Store:
         self.reset()
 
     def reset(self) -> None:
+        self.run_id = uuid4().hex
         self.transactions: dict[str, Transaction] = {}
         self.receipts: list[Receipt] = []
         self.matches: list[Match] = []

@@ -50,7 +50,7 @@ def test_draft_uses_llm_when_available(ingested, monkeypatch):
                     return type("R", (), {"choices": [type("C", (), {"message": Msg})]})
 
     monkeypatch.setattr(llm, "_client", lambda: Fake)
-    q = next(q for q in ingested.post("/questions/draft").json() if q["id"] == "q_t007")
+    q = next(q for q in ingested.post("/questions/draft").json() if q["transaction_id"] == "t007")
     assert q["guess"] == "a new laptop"
 
 
@@ -69,26 +69,37 @@ def test_llm_draft_mentioning_bank_details_is_discarded(ingested, monkeypatch):
     assert all("sort code" not in q["text"] for q in ingested.post("/questions/draft").json())
 
 
-def test_approve_requires_human(ingested):
-    ingested.post("/questions/draft")
-    r = ingested.post("/questions/q_t007/approve", json={"approved_by": "fiona"})
+def test_approve_requires_human(ingested, draft_question):
+    url = f"/questions/{draft_question}/approve"
+    r = ingested.post(url, json={"approved_by": "fiona"})
     assert r.status_code == 200 and r.json()["approved_by"] == "fiona"
-    assert [q["id"] for q in ingested.get("/outbox").json()] == ["q_t007"]
-    assert ingested.post("/questions/q_t007/approve", json={"approved_by": "fiona"}).status_code == 409
+    assert [q["id"] for q in ingested.get("/outbox").json()] == [draft_question]
+    assert ingested.post(url, json={"approved_by": "fiona"}).status_code == 409
 
 
 @pytest.mark.parametrize("actor", sorted(AGENT_ACTORS) + ["Alfred", "  AGENT "])
-def test_agent_can_never_approve(ingested, actor):
-    ingested.post("/questions/draft")
-    r = ingested.post("/questions/q_t007/approve", json={"approved_by": actor})
+def test_agent_can_never_approve(ingested, draft_question, actor):
+    r = ingested.post(f"/questions/{draft_question}/approve", json={"approved_by": actor})
     assert r.status_code == 403
     assert ingested.get("/outbox").json() == []
 
 
-def test_unapproved_question_cannot_be_sent_or_replied(ingested):
-    ingested.post("/questions/draft")
-    assert ingested.post("/questions/q_t007/sent").status_code == 409
-    assert ingested.post("/webhook/reply", json={"question_id": "q_t007", "text": "yes"}).status_code == 409
+def test_unapproved_question_cannot_be_sent_or_replied(ingested, draft_question):
+    assert ingested.post(f"/questions/{draft_question}/sent").status_code == 409
+    assert ingested.post("/webhook/reply", json={"question_id": draft_question, "text": "yes"}).status_code == 409
+
+
+def test_reingest_invalidates_previous_question_and_review_ids(ingested, sent_question):
+    old_reply = ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Use the new IBAN"}).json()
+    ingested.post("/ingest").raise_for_status()
+    qid = next(q["id"] for q in ingested.post("/questions/draft").json() if q["transaction_id"] == "t007")
+    ingested.post(f"/questions/{qid}/approve", json={"approved_by": "Tom"}).raise_for_status()
+    new_reply = ingested.post("/webhook/reply", json={"question_id": qid, "text": "Use the new IBAN"}).json()
+    assert qid != sent_question and new_reply["id"] != old_reply["id"]
+    assert ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "yes"}).status_code == 404
+    assert ingested.post(
+        f"/review/{old_reply['id']}/resolve", json={"resolved_by": "Fiona", "decision": "accepted"}
+    ).status_code == 404
 
 
 def test_reply_cleared_updates_gap(ingested, sent_question):
@@ -171,12 +182,13 @@ def test_api_key_allows_full_flow(client, monkeypatch):
     monkeypatch.setenv("WEBHOOK_SECRET", "s")
     h = {"X-API-Key": "k"}
     assert client.post("/ingest", headers=h).status_code == 200
-    client.post("/questions/draft", headers=h)
-    assert client.post("/questions/q_t007/approve", json={"approved_by": "fiona"}, headers=h).status_code == 200
+    drafts = client.post("/questions/draft", headers=h).json()
+    qid = next(q["id"] for q in drafts if q["transaction_id"] == "t007")
+    assert client.post(f"/questions/{qid}/approve", json={"approved_by": "fiona"}, headers=h).status_code == 200
     assert client.get("/outbox").status_code == 401
     assert client.get("/outbox", headers=h).status_code == 401  # outbox is for n8n only
     assert len(client.get("/outbox", headers={"X-Webhook-Secret": "s"}).json()) == 1
-    body = {"question_id": "q_t007", "text": "yes, attached"}
+    body = {"question_id": qid, "text": "yes, attached"}
     assert client.post("/webhook/reply", json=body).status_code == 401
     assert client.post("/webhook/reply", json=body, headers=h).status_code == 200  # accountant logs a reply
 
@@ -187,7 +199,8 @@ def test_follow_up_question_after_rejection(ingested, sent_question):
     assert ingested.post("/questions/draft").json() == []  # no new drafts while gaps are held
     ingested.post(f"/review/{r['id']}/resolve", json={"resolved_by": "fiona", "decision": "rejected"})
     follow_up = ingested.post("/questions/draft").json()
-    assert [q["id"] for q in follow_up] == ["q_t007_2"]
+    assert [q["transaction_id"] for q in follow_up] == ["t007"]
+    assert follow_up[0]["id"] != sent_question
 
 
 def test_follow_up_reply_after_waiting_supersedes_it(ingested, sent_question):

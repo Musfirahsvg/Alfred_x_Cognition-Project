@@ -25,9 +25,13 @@ def ingested(client):
 
 
 @pytest.fixture
-def sent_question(ingested):
+def draft_question(ingested):
+    return next(q["id"] for q in ingested.post("/questions/draft").json() if q["transaction_id"] == "t007")
+
+
+@pytest.fixture
+def sent_question(ingested, draft_question):
     """A drafted, approved and sent question for the Apple Store gap (t007)."""
-    ingested.post("/questions/draft")
-    ingested.post("/questions/q_t007/approve", json={"approved_by": "fiona"})
-    ingested.post("/questions/q_t007/sent")
-    return "q_t007"
+    ingested.post(f"/questions/{draft_question}/approve", json={"approved_by": "fiona"})
+    ingested.post(f"/questions/{draft_question}/sent")
+    return draft_question

@@ -57,11 +57,11 @@ Use the backend as `$API` and send `X-Webhook-Secret: $WEBHOOK_SECRET` on every 
 | Confirm successful delivery through your own n8n email/WhatsApp workflow | `POST $API/questions/{id}/sent` |
 | A client message arrives (transcribe voice notes first) | `POST $API/webhook/reply` |
 
-Keep the question ID with the outbound message so replies can be correlated. Use one outbox consumer, and deduplicate deliveries in n8n by that ID.
+Keep the exact question ID returned by the API with the outbound message so replies can be correlated. IDs are scoped to the current ingest run; old IDs are invalid after re-ingest. Use one outbox consumer, and deduplicate deliveries in n8n by that ID.
 
 ```json
 {
-  "question_id": "q_t007",
+  "question_id": "<question ID returned by the API>",
   "text": "Yes, that was the laptop. Receipt attached.",
   "channel": "voice"
 }
