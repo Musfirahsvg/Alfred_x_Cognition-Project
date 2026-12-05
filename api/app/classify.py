@@ -15,10 +15,11 @@ WAITING = re.compile(
 )
 DISPUTE = re.compile(r"\b(not mine|don'?t recogni[sz]e|fraud|no idea|wasn'?t me|personal)\b", re.I)
 DENIAL = re.compile(
-    r"\b(no|nope)\b(?!\s+(problem|worries|bother|doubt))|\b(incorrect|wrong|not (correct|right|it|that|quite)|"
+    r"\b(no|nope)\b(?!\.|\s+(problem|worries|bother|doubt|receipts?|invoices?)\b)|\b(incorrect|wrong|not (correct|right|it|that|quite)|"
     r"(isn'?t|wasn'?t|is not|was not) (right|correct|it|that))\b",
     re.I,
 )
+NO_RECEIPT = re.compile(r"\bno (receipts?|invoices?)\b", re.I)
 
 
 def classify_reply(text: str, use_llm: bool = True) -> Classification:
@@ -35,6 +36,10 @@ def classify_reply(text: str, use_llm: bool = True) -> Classification:
         return Classification(label=ReplyClass.held, reason="client disputes or doesn't recognise it")
     if DENIAL.search(text):
         return Classification(label=ReplyClass.held, reason="client says the guess is wrong")
+    if NO_RECEIPT.search(text):
+        if WAITING.search(text):
+            return Classification(label=ReplyClass.waiting, reason="no receipt yet — client will follow up")
+        return Classification(label=ReplyClass.held, reason="client has no receipt")
 
     if use_llm:
         result = llm.llm_classify(text)
