@@ -15,9 +15,13 @@ WAITING = re.compile(
 )
 DISPUTE = re.compile(r"\b(not mine|don'?t recogni[sz]e|fraud|no idea|wasn'?t me|personal)\b", re.I)
 DENIAL = re.compile(
-    r"\b(no|nope)\b(?!\.?\s*#?\d|\s+(problems?|worries|bother|doubt|receipts?|invoices?)\b)|"
+    r"\b(no|nope)\b(?!\s+(problems?|worries|bother|doubt|receipts?|invoices?)\b)|"
     r"\b(incorrect|wrong|not (correct|right|it|that|quite)|(isn'?t|wasn'?t|is not|was not) (right|correct|it|that))\b",
     re.I,
+)
+# "receipt no. 123", "invoice no. INV-123": a reference number, not a "no".
+REF_NUMBER = re.compile(
+    r"\b(receipt|invoice|order|ref(erence)?)\s+(no\.?|number|#)\s*[\w/-]*\d[\w/-]*", re.I
 )
 NO_RECEIPT = re.compile(r"\bno\s+(receipts?|invoices?)\b", re.I)
 REFUSAL = re.compile(r"\b(can'?t|cannot|won'?t|unable|never)\b", re.I)
@@ -37,7 +41,7 @@ def classify_reply(text: str, use_llm: bool = True) -> Classification:
         )
     if DISPUTE.search(text):
         return Classification(label=ReplyClass.held, reason="client disputes or doesn't recognise it")
-    if DENIAL.search(text):
+    if DENIAL.search(REF_NUMBER.sub(" ", text)):
         return Classification(label=ReplyClass.held, reason="client says the guess is wrong")
     if NO_RECEIPT.search(text):
         if WAITING.search(text) and not REFUSAL.search(text):
