@@ -15,8 +15,8 @@ WAITING = re.compile(
 )
 DISPUTE = re.compile(r"\b(not mine|don'?t recogni[sz]e|fraud|no idea|wasn'?t me|personal)\b", re.I)
 DENIAL = re.compile(
-    r"\b(no|nope|incorrect|wrong|not (correct|right|it|that|quite)|(isn'?t|wasn'?t|is not|was not) "
-    r"(right|correct|it|that))\b",
+    r"^\W*(no|nope)\b(?!\s+(problem|worries|bother))|\b(incorrect|wrong|not (correct|right|it|that|quite)|"
+    r"(isn'?t|wasn'?t|is not|was not) (right|correct|it|that))\b",
     re.I,
 )
 
