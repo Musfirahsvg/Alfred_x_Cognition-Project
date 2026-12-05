@@ -6,6 +6,7 @@ from pathlib import Path
 from .models import Receipt
 
 AMOUNT_RE = re.compile(r"(\d{1,3}(?:,\d{3})*|\d+)\.(\d{2})")
+VAT_LINE_RE = re.compile(r"^(?:TOTAL\s+)?VAT\b")
 DATE_PATTERNS = [
     (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "%Y-%m-%d"),
     (re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b"), "%d/%m/%Y"),
@@ -53,10 +54,13 @@ def parse_receipt_text(text: str, file: str = "") -> Receipt:
     total = vat = None
     for line in lines:
         upper = line.upper()
-        if "TOTAL" in upper and "SUB" not in upper:
-            total = _amount(line) if _amount(line) is not None else total
-        elif upper.startswith("VAT"):
-            vat = _amount(line)
+        amount = _amount(line)
+        if amount is None:
+            continue
+        if VAT_LINE_RE.match(upper):
+            vat = amount
+        elif "TOTAL" in upper and "SUB" not in upper:
+            total = amount
     if total is None:
         amounts = [a for a in (_amount(ln) for ln in lines) if a is not None]
         total = max(amounts) if amounts else None

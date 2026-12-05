@@ -26,6 +26,12 @@ def test_parse_receipt_iso_and_month_name_dates():
     assert parse_receipt_text("X\n2 Nov 2026\nTOTAL 1.00").date == date(2026, 11, 2)
 
 
+@pytest.mark.parametrize("vat_line", ["TOTAL VAT 13.08", "VAT TOTAL 13.08"])
+def test_tax_total_does_not_override_purchase_total(vat_line):
+    r = parse_receipt_text(f"Shell\nTOTAL 78.50\n{vat_line}")
+    assert (r.total, r.vat) == (78.50, 13.08)
+
+
 def test_fuzzy_merchant():
     assert merchant_score("TESCO STORES 3021 LONDON", "TESCO") >= 90
     assert merchant_score("AMAZON MKTPLACE PMTS", "Amazon.co.uk") >= 90
