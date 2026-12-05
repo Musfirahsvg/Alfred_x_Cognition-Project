@@ -207,9 +207,11 @@ def resolve(reply_id: str, body: ResolveRequest):
         if reply.status != "held" or reply.resolution is not None:
             raise HTTPException(409, f"Reply {reply_id} is not awaiting review")
         reply.resolution, reply.resolved_by = body.decision, resolver
-        if not any(
-            r.transaction_id == reply.transaction_id and r.status == "held" and r.resolution is None
-            for r in store.replies.values()
-        ):
-            store.gaps[reply.transaction_id].status = "cleared" if body.decision == "accepted" else "open"
+        held = [
+            r for r in store.replies.values()
+            if r.transaction_id == reply.transaction_id and r.status == "held"
+        ]
+        if all(r.resolution is not None for r in held):
+            accepted = any(r.resolution == "accepted" for r in held)
+            store.gaps[reply.transaction_id].status = "cleared" if accepted else "open"
     return reply

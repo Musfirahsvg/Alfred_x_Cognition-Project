@@ -140,6 +140,26 @@ def test_review_lists_drafts(ingested):
     assert len(ingested.get("/review").json()["questions_to_approve"]) == 7
 
 
+@pytest.mark.parametrize("accept_first", [True, False])
+def test_resolving_held_replies_is_independent_of_review_order(ingested, sent_question, accept_first):
+    payload = {"question_id": sent_question}
+    early = ingested.post("/webhook/reply", json={**payload, "text": "Update the sort code"}).json()
+    receipt = ingested.post("/webhook/reply", json={**payload, "text": "Yes, receipt attached"}).json()
+    decisions = [(receipt, "accepted"), (early, "rejected")]
+    if not accept_first:
+        decisions.reverse()
+
+    def resolve(item, decision):
+        ingested.post(
+            f"/review/{item['id']}/resolve", json={"resolved_by": "Fiona", "decision": decision}
+        ).raise_for_status()
+
+    resolve(*decisions[0])
+    assert any(g["transaction"]["id"] == "t007" for g in ingested.get("/gaps").json())
+    resolve(*decisions[1])
+    assert all(g["transaction"]["id"] != "t007" for g in ingested.get("/gaps").json())
+
+
 def test_a_confirmation_cannot_bypass_unresolved_scam_flag(ingested, sent_question):
     ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Use our new bank account"})
     reply = ingested.post("/webhook/reply", json={"question_id": sent_question, "text": "Yes, receipt attached"})
