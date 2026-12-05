@@ -22,6 +22,7 @@ from app.models import ReplyClass
         ("No problems, receipt attached", ReplyClass.cleared),
         ("The receipt isn't attached", ReplyClass.held),
         ("Invoice no. INV-123 is attached", ReplyClass.cleared),
+        ("Here's the receipt\nNo. INV-123 was a different purchase, attached anyway", ReplyClass.held),
         ("No 12 May was a different purchase, receipt attached for that", ReplyClass.held),
         ("I'll send it over tomorrow", ReplyClass.waiting),
         ("Yes, will look for the receipt next week", ReplyClass.waiting),
