@@ -49,6 +49,11 @@ def test_amount_must_match():
     assert match_receipts([txn(amount=-100.0)], [receipt(total=100.50)]) == []
 
 
+@pytest.mark.parametrize("amount, matched", [(-78.51, True), (-78.49, True), (-78.52, False)])
+def test_amount_at_penny_tolerance_boundary(amount, matched):
+    assert bool(match_receipts([txn(amount=amount)], [receipt(total=78.50)])) is matched
+
+
 def test_merchant_must_match():
     assert match_receipts([txn()], [receipt(merchant="Screwfix")]) == []
 

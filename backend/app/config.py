@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,7 +19,7 @@ def fixtures_dir() -> Path:
 
 
 DATE_WINDOW_DAYS = int(_env("MATCH_DATE_WINDOW_DAYS", "3"))
-AMOUNT_TOLERANCE = float(_env("MATCH_AMOUNT_TOLERANCE", "0.01"))
+AMOUNT_TOLERANCE = Decimal(_env("MATCH_AMOUNT_TOLERANCE", "0.01"))
 MERCHANT_MIN_SCORE = float(_env("MATCH_MERCHANT_MIN_SCORE", "70"))
 
 

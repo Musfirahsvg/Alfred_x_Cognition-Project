@@ -1,6 +1,7 @@
 import csv
 import re
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from rapidfuzz import fuzz
@@ -44,7 +45,8 @@ def merchant_score(a: str, b: str) -> float:
 def candidate(txn: Transaction, receipt: Receipt) -> Match | None:
     if receipt.total is None or receipt.date is None or not receipt.merchant:
         return None
-    if abs(abs(txn.amount) - receipt.total) > config.AMOUNT_TOLERANCE:
+    delta_amount = abs(abs(Decimal(str(txn.amount))) - Decimal(str(receipt.total)))
+    if delta_amount > config.AMOUNT_TOLERANCE:
         return None
     delta = abs((txn.date - receipt.date).days)
     if delta > config.DATE_WINDOW_DAYS:
