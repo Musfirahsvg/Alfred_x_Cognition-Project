@@ -115,19 +115,22 @@ def approve_question(question_id: str, body: ApproveIn):
     if q is None:
         raise HTTPException(404, "question not found")
     approver = guards.http_require_human(body.approved_by, "approving a question")
-    if q.status != QuestionStatus.draft:
-        raise HTTPException(409, f"question is already {q.status.value}")
-    q.status = QuestionStatus.approved
-    q.approved_by = approver
-    q.approved_at = _now()
+    if q.status == QuestionStatus.sent:
+        raise HTTPException(409, "question is already sent")
+    if q.status == QuestionStatus.draft:
+        q.status = QuestionStatus.approved
+        q.approved_by = approver
+        q.approved_at = _now()
+    gap_status = "asked"
     try:
         if send_question(q):
             q.status = QuestionStatus.sent
             q.sent_at = _now()
     except httpx.HTTPError:
-        log.exception("n8n outbound webhook failed; question stays approved")
+        log.exception("n8n outbound webhook failed; approve again to retry")
+        gap_status = "send_failed"
     if (gap := store.gaps.get(q.transaction_id)) is not None:
-        gap.status = "asked"
+        gap.status = gap_status
     return q.model_dump()
 
 

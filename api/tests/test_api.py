@@ -47,6 +47,28 @@ def test_approval_requires_named_accountant(client, ingested):
     r = client.post(f"/questions/{q['id']}/approve", json={"approved_by": "fiona"})
     assert r.status_code == 200
     assert r.json()["status"] == "approved" and r.json()["approved_by"] == "fiona"
+
+
+@requires_tesseract
+def test_failed_delivery_can_be_retried(client, ingested, monkeypatch):
+    import httpx
+
+    calls = []
+
+    class Resp:
+        def raise_for_status(self):
+            if len(calls) == 1:
+                raise httpx.HTTPStatusError("boom", request=None, response=None)
+
+    monkeypatch.setenv("N8N_OUTBOUND_WEBHOOK_URL", "https://n8n.example/webhook/send")
+    monkeypatch.setattr("app.main.httpx.post", lambda url, json, timeout: calls.append(json) or Resp())
+    q = client.post("/questions/draft", json={"transaction_ids": ["T005"]}).json()[0]
+    first = client.post(f"/questions/{q['id']}/approve", json={"approved_by": "fiona"}).json()
+    assert first["status"] == "approved"
+    assert client.get("/gaps").json()[0]["status"] == "send_failed"
+    retry = client.post(f"/questions/{q['id']}/approve", json={"approved_by": "fiona"}).json()
+    assert retry["status"] == "sent" and len(calls) == 2
+    assert client.get("/gaps").json()[0]["status"] == "asked"
     assert client.post(f"/questions/{q['id']}/approve", json={"approved_by": "fiona"}).status_code == 409
 
 
