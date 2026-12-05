@@ -47,7 +47,13 @@ export function replaySource(demo) {
     const baseId = questionId.replace(/_\d+$/, "");
     const q = state.questions.find((q) => q.id === questionId);
     const played = state.replies.filter((r) => r.transaction_id === q?.transaction_id).length;
-    return demo.replies.filter((r) => r.question_id === baseId)[played] || null;
+    const recorded = demo.replies.filter((r) => r.question_id === baseId);
+    if (recorded[played]) return recorded[played];
+    // Follow-ups after a rejected reply have no recording; the client simply sends the receipt.
+    if (q && q.id !== baseId && recorded.length)
+      return { ...recorded[0], status: "cleared", money_change: false, channel: "text",
+        text: "Sorry for the confusion, here's the receipt, attached.", reason: "Client confirmed / sent receipt" };
+    return null;
   };
   const requireHuman = (actor) => {
     if (AGENT_ACTORS.has((actor || "").trim().toLowerCase())) throw new Error("Only a human accountant can approve");
