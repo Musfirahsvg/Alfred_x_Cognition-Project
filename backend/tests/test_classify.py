@@ -20,6 +20,7 @@ from app.classify import classify_reply
         ("Yes, that's not a problem, receipt attached", "held"),
         ("Yes, it's the monitor. Receipt attached", "cleared"),
         ("Yes, receipt no. INV-2024 is attached", "cleared"),
+        ("Receipt no. INV-2024 is attached, but no, it's for a different order", "held"),
         ("Yes, but to be clear no, it was a different payment", "held"),
         ("Receipt attached, but this looks like fraud", "held"),
         ("No receipt yet, I'll send it tomorrow", "waiting"),
@@ -38,18 +39,21 @@ def test_classify(text, status):
 @pytest.mark.parametrize(
     "text, status",
     [
-        ("Receipt attached. Oops, forgot to attach it, will send later", "waiting"),
+        ("Receipt attached. Oops, forgot to attach it, will send later", "held"),
         ("Attached - actually scratch that, wrong file", "held"),
         ("Receipt attached. Oops, forgot to attach it.", "held"),
         ("Receipt attached; I forgot to send it.", "held"),
         ("Receipt attached. Scratch that.", "held"),
         ("Receipt attached. Ignore that.", "held"),
-        ("Receipt attached. Wrong receipt; I’ll send the right one tomorrow.", "waiting"),
+        ("Receipt attached. Wrong receipt; I’ll send the right one tomorrow.", "held"),
         ("Receipt attached. Wrong file; I’ll send it tomorrow. This may be fraud.", "held"),
+        ("Wrong receipt total, I'll check and get back to you", "held"),
+        ("Scratch that, wrong file - it was the one from Monday", "held"),
+        ("Forgot to attach earlier, here it is attached", "held"),
     ],
 )
 def test_retracted_proof_is_not_cleared(text, status):
-    assert classify_reply(text)[0] == status
+    assert classify_reply(text) == (status, "Client retracted or disputed proof: accountant to review", False)
 
 
 @pytest.mark.parametrize(
