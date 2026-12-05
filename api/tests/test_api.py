@@ -124,3 +124,8 @@ def test_webhook_secret(ingested, sent_question, monkeypatch):
     body = {"question_id": sent_question, "text": "yes"}
     assert ingested.post("/webhook/reply", json=body).status_code == 401
     assert ingested.post("/webhook/reply", json=body, headers={"X-Webhook-Secret": "s3cret"}).status_code == 200
+
+
+def test_empty_fixtures_dir_env_uses_bundled_fixtures(client, monkeypatch):
+    monkeypatch.setenv("FIXTURES_DIR", "")
+    assert client.post("/ingest").status_code == 200
