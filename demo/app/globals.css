@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f6f7f9;
+  color: #1c2430;
+}
+main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 80px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 26px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+section { background: #fff; border: 1px solid #e3e6eb; border-radius: 10px; padding: 18px; margin-top: 18px; }
+button {
+  background: #1c2430; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px;
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mode button { background: #e3e6eb; color: #1c2430; margin-left: 6px; }
+.mode button.on { background: #1c2430; color: #fff; }
+.muted { color: #667085; }
+.small { font-size: 13px; }
+.error { color: #b42318; background: #fef3f2; padding: 8px 12px; border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eef0f3; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: #eef0f3; }
+.pill.high, .pill.held { background: #fee4e2; color: #b42318; }
+.pill.medium, .pill.waiting, .pill.draft { background: #fef0c7; color: #93370d; }
+.pill.low, .pill.cleared, .pill.approved, .pill.sent { background: #dcfae6; color: #067647; }
+.card { border: 1px solid #eef0f3; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.card p { margin: 6px 0; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+form { display: flex; gap: 8px; flex-wrap: wrap; }
+input, select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #d0d5dd; border-radius: 6px; }
+input { flex: 1; min-width: 220px; }
+details { margin-top: 12px; font-size: 14px; }
