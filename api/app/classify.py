@@ -21,7 +21,7 @@ DENIAL = re.compile(
 )
 # "receipt no. 123", "invoice no. INV-123": a reference number, not a "no".
 REF_NUMBER = re.compile(
-    r"\b(receipt|invoice|order|po|ref(erence)?)[ \t]+(no\.?|number|#)\s*#?[\w/-]*\d[\w/-]*", re.I
+    r"\b(receipt|invoice|order|po|ref(erence)?)[ \t]+(no\.?|number|#)[ \t]*#?[\w/-]*\d[\w/-]*", re.I
 )
 NO_RECEIPT = re.compile(r"\bno\s+(receipts?|invoices?)\b", re.I)
 REFUSAL = re.compile(r"\b(can'?t|cannot|won'?t|unable|never)\b", re.I)
