@@ -1,0 +1,50 @@
+import pytest
+
+from app.classify import classify_reply
+
+
+@pytest.mark.parametrize(
+    "text, status",
+    [
+        ("Yes that's right, receipt attached", "cleared"),
+        ("yep, spot on", "cleared"),
+        ("I'll dig it out tomorrow", "waiting"),
+        ("Let me check with my partner", "waiting"),
+        ("No, that was a personal purchase", "held"),
+        ("hmm", "held"),
+        ("Sorry, no, that was personal fuel. Receipt attached", "held"),
+        ("Yes, it was for work, not personal. Receipt attached", "cleared"),
+        ("Correct, it wasn't personal, receipt attached", "cleared"),
+        ("It wasn't personally approved, but receipt attached", "held"),
+        ("Receipt attached but it wasn't for the business", "held"),
+        ("Yes, that's not a problem, receipt attached", "held"),
+        ("Yes, it's the monitor. Receipt attached", "cleared"),
+        ("Yes, receipt no. INV-2024 is attached", "cleared"),
+        ("Yes, but to be clear no, it was a different payment", "held"),
+        ("Receipt attached, but this looks like fraud", "held"),
+        ("No receipt yet, I'll send it tomorrow", "waiting"),
+    ],
+)
+def test_classify(text, status):
+    assert classify_reply(text)[0] == status
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Yes correct! Also we've changed bank details, new sort code 12-34-56",
+        "Confirmed. Please use our new account number 12345678 from now on",
+        "yes - IBAN GB33BUKB20201555555555 for the refund",
+        "Spot on. Can you update payment details for the supplier?",
+        "Yes, and please change the payee to my other company",
+    ],
+)
+def test_bank_details_always_held(text):
+    status, _, money_change = classify_reply(text)
+    assert status == "held" and money_change
+
+
+@pytest.mark.parametrize("text", ["Yes, but please refund the £20", "Correct, but change the amount to £400"])
+def test_money_changes_held(text):
+    status, _, money_change = classify_reply(text)
+    assert status == "held" and money_change

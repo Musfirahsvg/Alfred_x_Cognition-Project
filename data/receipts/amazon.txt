@@ -1,0 +1,6 @@
+Amazon.co.uk
+Order 204-1234567
+Date: 2026-11-02
+Monitor 360.00
+VAT 72.00
+TOTAL 432.00
