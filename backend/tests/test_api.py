@@ -141,11 +141,15 @@ def test_review_lists_drafts(ingested):
 
 
 @pytest.mark.parametrize("accept_first", [True, False])
-def test_resolving_held_replies_is_independent_of_review_order(ingested, sent_question, accept_first):
+@pytest.mark.parametrize("accept_latest, expected", [(True, "cleared"), (False, "open")])
+def test_resolving_held_replies_is_independent_of_review_order(
+    ingested, sent_question, accept_first, accept_latest, expected
+):
     payload = {"question_id": sent_question}
     early = ingested.post("/webhook/reply", json={**payload, "text": "Update the sort code"}).json()
     receipt = ingested.post("/webhook/reply", json={**payload, "text": "Yes, receipt attached"}).json()
-    decisions = [(receipt, "accepted"), (early, "rejected")]
+    accepted, rejected = (receipt, early) if accept_latest else (early, receipt)
+    decisions = [(accepted, "accepted"), (rejected, "rejected")]
     if not accept_first:
         decisions.reverse()
 
@@ -157,7 +161,8 @@ def test_resolving_held_replies_is_independent_of_review_order(ingested, sent_qu
     resolve(*decisions[0])
     assert any(g["transaction"]["id"] == "t007" for g in ingested.get("/gaps").json())
     resolve(*decisions[1])
-    assert all(g["transaction"]["id"] != "t007" for g in ingested.get("/gaps").json())
+    gaps = ingested.get("/gaps", params={"include_cleared": True}).json()
+    assert next(g["status"] for g in gaps if g["transaction"]["id"] == "t007") == expected
 
 
 def test_a_confirmation_cannot_bypass_unresolved_scam_flag(ingested, sent_question):

@@ -221,6 +221,6 @@ def resolve(reply_id: str, body: ResolveRequest):
             if r.transaction_id == reply.transaction_id and r.status == "held"
         ]
         if all(r.resolution is not None for r in held):
-            accepted = any(r.resolution == "accepted" for r in held)
+            accepted = held[-1].resolution == "accepted"
             store.gaps[reply.transaction_id].status = "cleared" if accepted else "open"
     return reply
