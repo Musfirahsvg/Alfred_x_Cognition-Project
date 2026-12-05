@@ -1,4 +1,5 @@
 import logging
+import threading
 from datetime import datetime, timezone
 
 import httpx
@@ -23,6 +24,7 @@ from .ocr import load_receipts
 from .store import store
 
 log = logging.getLogger(__name__)
+_approve_lock = threading.Lock()
 
 app = FastAPI(title="Alfred reconciliation API", version="0.1.0")
 app.add_middleware(
@@ -115,6 +117,11 @@ def approve_question(question_id: str, body: ApproveIn):
     if q is None:
         raise HTTPException(404, "question not found")
     approver = guards.http_require_human(body.approved_by, "approving a question")
+    with _approve_lock:
+        return _approve_and_send(q, approver)
+
+
+def _approve_and_send(q: Question, approver: str) -> dict:
     if q.status == QuestionStatus.sent:
         raise HTTPException(409, "question is already sent")
     if q.status == QuestionStatus.draft:
