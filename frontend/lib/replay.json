@@ -1,0 +1,265 @@
+{
+  "ingest": {
+    "transactions": 12,
+    "receipts": 6,
+    "matched": 4,
+    "gaps": 7,
+    "matches": [
+      {
+        "transaction_id": "t001",
+        "receipt_file": "tesco.png",
+        "merchant_score": 100.0,
+        "date_delta_days": 0
+      },
+      {
+        "transaction_id": "t005",
+        "receipt_file": "adobe.png",
+        "merchant_score": 100.0,
+        "date_delta_days": 0
+      },
+      {
+        "transaction_id": "t003",
+        "receipt_file": "trainline.png",
+        "merchant_score": 100.0,
+        "date_delta_days": 1
+      },
+      {
+        "transaction_id": "t002",
+        "receipt_file": "amazon.png",
+        "merchant_score": 100.0,
+        "date_delta_days": 2
+      }
+    ],
+    "unmatched_receipts": [
+      "screwfix.png",
+      "shell.png"
+    ]
+  },
+  "gaps": [
+    {
+      "transaction": {
+        "id": "t007",
+        "date": "2026-11-12",
+        "description": "APPLE STORE REGENT ST",
+        "amount": -1299.0,
+        "currency": "GBP",
+        "category": "equipment"
+      },
+      "vat_risk": "high",
+      "risk_score": 3897.0,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk high"
+    },
+    {
+      "transaction": {
+        "id": "t010",
+        "date": "2026-11-18",
+        "description": "WEWORK UK LTD",
+        "amount": -350.0,
+        "currency": "GBP",
+        "category": "rent"
+      },
+      "vat_risk": "high",
+      "risk_score": 1050.0,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk high"
+    },
+    {
+      "transaction": {
+        "id": "t011",
+        "date": "2026-11-20",
+        "description": "SCREWFIX DIRECT",
+        "amount": -212.36,
+        "currency": "GBP",
+        "category": "equipment"
+      },
+      "vat_risk": "medium",
+      "risk_score": 424.72,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk medium"
+    },
+    {
+      "transaction": {
+        "id": "t008",
+        "date": "2026-11-14",
+        "description": "HMRC VAT PAYMENT",
+        "amount": -2400.0,
+        "currency": "GBP",
+        "category": "tax"
+      },
+      "vat_risk": "none",
+      "risk_score": 240.0,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk none"
+    },
+    {
+      "transaction": {
+        "id": "t006",
+        "date": "2026-11-10",
+        "description": "SHELL FORECOURT M25",
+        "amount": -78.5,
+        "currency": "GBP",
+        "category": "fuel"
+      },
+      "vat_risk": "medium",
+      "risk_score": 157.0,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk medium"
+    },
+    {
+      "transaction": {
+        "id": "t009",
+        "date": "2026-11-15",
+        "description": "UBER TRIP HELP.UBER.COM",
+        "amount": -23.7,
+        "currency": "GBP",
+        "category": "travel"
+      },
+      "vat_risk": "low",
+      "risk_score": 23.7,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk low"
+    },
+    {
+      "transaction": {
+        "id": "t004",
+        "date": "2026-11-07",
+        "description": "PRET A MANGER 0123",
+        "amount": -12.85,
+        "currency": "GBP",
+        "category": "meals"
+      },
+      "vat_risk": "low",
+      "risk_score": 12.85,
+      "status": "open",
+      "reason": "No receipt matched; VAT risk low"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_t007",
+      "transaction_id": "t007",
+      "guess": "office equipment",
+      "text": "Hi! We think the \u00a31,299.00 payment to APPLE STORE REGENT ST on 12 Nov was office equipment. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t010",
+      "transaction_id": "t010",
+      "guess": "your co-working desk",
+      "text": "Hi! We think the \u00a3350.00 payment to WEWORK UK LTD on 18 Nov was your co-working desk. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t011",
+      "transaction_id": "t011",
+      "guess": "office equipment",
+      "text": "Hi! We think the \u00a3212.36 payment to SCREWFIX DIRECT on 20 Nov was office equipment. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t008",
+      "transaction_id": "t008",
+      "guess": "a payment to HMRC",
+      "text": "Hi! We think the \u00a32,400.00 payment to HMRC VAT PAYMENT on 14 Nov was a payment to HMRC. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t006",
+      "transaction_id": "t006",
+      "guess": "fuel for business travel",
+      "text": "Hi! We think the \u00a378.50 payment to SHELL FORECOURT M25 on 10 Nov was fuel for business travel. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t009",
+      "transaction_id": "t009",
+      "guess": "business travel",
+      "text": "Hi! We think the \u00a323.70 payment to UBER TRIP HELP.UBER.COM on 15 Nov was business travel. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    },
+    {
+      "id": "q_t004",
+      "transaction_id": "t004",
+      "guess": "a client or working lunch",
+      "text": "Hi! We think the \u00a312.85 payment to PRET A MANGER 0123 on 07 Nov was a client or working lunch. Is that right? If so, could you send us the receipt?",
+      "status": "draft",
+      "drafted_by": "agent",
+      "approved_by": null
+    }
+  ],
+  "replies": [
+    {
+      "id": "r_0001",
+      "question_id": "q_t007",
+      "transaction_id": "t007",
+      "text": "Yes that's right, it was the new MacBook for the office. Receipt attached.",
+      "channel": "voice",
+      "status": "cleared",
+      "reason": "Client confirmed the guess",
+      "money_change": false,
+      "resolved_by": null,
+      "resolution": null
+    },
+    {
+      "id": "r_0002",
+      "question_id": "q_t010",
+      "transaction_id": "t010",
+      "text": "Correct, that's the WeWork desk. I'll forward the invoice tomorrow.",
+      "channel": "text",
+      "status": "waiting",
+      "reason": "Client will follow up",
+      "money_change": false,
+      "resolved_by": null,
+      "resolution": null
+    },
+    {
+      "id": "r_0003",
+      "question_id": "q_t010",
+      "transaction_id": "t010",
+      "text": "Here's the WeWork invoice, attached.",
+      "channel": "text",
+      "status": "cleared",
+      "reason": "Client confirmed the guess",
+      "money_change": false,
+      "resolved_by": null,
+      "resolution": null
+    },
+    {
+      "id": "r_0004",
+      "question_id": "q_t011",
+      "transaction_id": "t011",
+      "text": "Yes. By the way Screwfix changed their bank details, can you update the sort code?",
+      "channel": "voice",
+      "status": "held",
+      "reason": "Mentions bank details: always held for the accountant",
+      "money_change": true,
+      "resolved_by": null,
+      "resolution": null
+    },
+    {
+      "id": "r_0005",
+      "question_id": "q_t006",
+      "transaction_id": "t006",
+      "text": "No, that one was personal fuel.",
+      "channel": "text",
+      "status": "held",
+      "reason": "Client disagrees with our guess: accountant to review",
+      "money_change": false,
+      "resolved_by": null,
+      "resolution": null
+    }
+  ]
+}

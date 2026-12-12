@@ -1,0 +1,7 @@
+TESCO
+Store 3021 London
+Date: 03/11/2026
+Milk 1.20
+Coffee 4.50
+TOTAL 48.20
+VAT 0.00
